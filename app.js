@@ -3762,7 +3762,7 @@
     const vw = window.innerWidth || 1920;
     const vh = window.innerHeight || 1080;
     const scale = Math.min(vw / 1920, vh / 1080);
-    shell.style.transform = `scale(${scale})`;
+    shell.style.transform = Math.abs(scale - 1) < 0.005 ? 'none' : `scale(${scale})`;
   }
 
   /* ========================================================================
