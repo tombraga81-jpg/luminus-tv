@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LuminUs TV — Media Player &amp; IPTV para Samsung Tizen</title>
+  <meta name="description" content="Aplicativo Web 10-foot UI estilo Apple TV+ para Samsung Tizen TV com suporte a listas M3U/M3U8, Xtream Codes API, guia de programação EPG (XMLTV) e player universal." />
+  <meta property="og:title" content="LuminUs TV — Media Player &amp; IPTV para Samsung Tizen" />
+  <meta property="og:description" content="Aplicativo Web 10-foot UI estilo Apple TV+ para Samsung Tizen TV com suporte a listas M3U/M3U8, Xtream Codes API, guia de programação EPG (XMLTV) e player universal." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#0A0A0C" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A0A0C'/%3E%3Cpath d='M24 20l22 12-22 12V20z' fill='%23FFFFFF'/%3E%3C/svg%3E" />
+
+  <!-- Tipografia fallback limpa caso fontes nativas SamsungOne / Samsung Sharp Sans não estejam no dispositivo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <!-- Folha de estilo principal -->
+  <link rel="stylesheet" href="./style.css" />
+
+  <!-- Motores de reprodução HLS, MPEG-DASH e MPEG-TS (carregados sob demanda com fallback nativo) -->
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/dashjs@4.7.4/dist/dash.all.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.js" defer></script>
+
+  <!-- Lógica Principal da Aplicação -->
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <div id="app-shell" class="app-shell" data-view="home">
+    <!-- Barra de Navegação Superior Minimalista (Glassmorphism tvOS) -->
+    <header id="top-nav" class="top-nav" role="banner">
+      <div class="top-nav__inner">
+        <div class="top-nav__brand">
+          <span class="brand-mark">LuminUs TV</span>
+        </div>
+
+        <nav class="top-nav__links" aria-label="Navegação principal">
+          <button type="button" class="nav-link focusable is-active" data-nav="home" data-focus-zone="topnav">Início</button>
+          <button type="button" class="nav-link focusable" data-nav="live" data-focus-zone="topnav">Ao Vivo</button>
+          <button type="button" class="nav-link focusable" data-nav="epg" data-focus-zone="topnav">Guia TV</button>
+          <button type="button" class="nav-link focusable" data-nav="movies" data-focus-zone="topnav">Filmes</button>
+          <button type="button" class="nav-link focusable" data-nav="series" data-focus-zone="topnav">Séries</button>
+          <button type="button" class="nav-link focusable" data-nav="search" data-focus-zone="topnav">Buscar</button>
+        </nav>
+
+        <div class="top-nav__actions">
+          <button type="button" id="btn-open-sources" class="nav-action focusable" data-nav="sources" data-focus-zone="topnav">
+            Minhas Listas
+          </button>
+          <time id="tv-clock" class="tv-clock" aria-live="off">--:--</time>
+        </div>
+      </div>
+    </header>
+
+    <!-- Área Principal de Conteúdo -->
+    <main id="main-content" class="main-content" role="main">
+      <!-- Tela: Início (Hero Banner + Carrosséis Dinâmicos) -->
+      <section id="view-home" class="view view--active" aria-label="Início">
+        <div id="hero-banner" class="hero">
+          <div class="hero__backdrop">
+            <img id="hero-ambient" class="hero__ambient" src="" alt="" aria-hidden="true" referrerpolicy="no-referrer" hidden />
+            <img id="hero-image" class="hero__img" src="" alt="" referrerpolicy="no-referrer" />
+            <div class="hero__scrim-bottom"></div>
+            <div class="hero__scrim-left"></div>
+          </div>
+
+          <div class="hero__content">
+            <p id="hero-meta" class="hero__meta"></p>
+            <h1 id="hero-title" class="hero__title"></h1>
+            <p id="hero-epg" class="hero__epg"></p>
+            <p id="hero-desc" class="hero__desc"></p>
+
+            <div class="hero__actions">
+              <button type="button" id="hero-play-btn" class="btn btn--primary focusable" data-focus-zone="hero">
+                <svg class="btn__icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M8 5.14v14l11-7-11-7z" />
+                </svg>
+                <span>Assistir</span>
+              </button>
+              <button type="button" id="hero-details-btn" class="btn btn--glass focusable" data-focus-zone="hero">
+                <svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 16v-4M12 8h.01" />
+                </svg>
+                <span>Detalhes</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="hero-dots" class="hero__indicators" aria-hidden="true"></div>
+        </div>
+
+        <div id="home-carousels" class="carousels-container"></div>
+      </section>
+
+      <!-- Tela: Catálogo Filtrado (Ao Vivo, Filmes ou Séries) -->
+      <section id="view-catalog" class="view" aria-label="Catálogo" hidden>
+        <div class="section-header">
+          <div>
+            <h2 id="catalog-title" class="section-header__title">Ao Vivo</h2>
+            <p id="catalog-subtitle" class="section-header__subtitle"></p>
+          </div>
+        </div>
+
+        <div id="catalog-categories" class="filter-strip" role="tablist" aria-label="Categorias"></div>
+        <div id="catalog-grid" class="media-grid"></div>
+        <div id="catalog-more-wrap" class="catalog-more-wrap" hidden>
+          <button type="button" id="btn-catalog-more" class="btn btn--glass focusable" data-focus-zone="catalog">
+            Carregar mais títulos
+          </button>
+        </div>
+      </section>
+
+      <!-- Tela: Guia TV (Grade EPG Estilo Apple TV) -->
+      <section id="view-epg" class="view view--epg" aria-label="Guia de Programação" hidden>
+        <div id="epg-inspector" class="epg-inspector">
+          <div class="epg-inspector__left">
+            <p id="epg-inspector-channel" class="epg-inspector__meta">Guia de Programação TV</p>
+            <h2 id="epg-inspector-title" class="epg-inspector__title">Selecione um programa para detalhes</h2>
+            <p id="epg-inspector-desc" class="epg-inspector__desc">Navegue com as setas pelo guia de horários e pressione Enter para sintonizar o canal ao vivo.</p>
+          </div>
+          <div class="epg-inspector__right">
+            <div class="epg-inspector__times">
+              <span id="epg-inspector-time">--:-- — --:--</span>
+              <span id="epg-inspector-duration"></span>
+            </div>
+            <div class="epg-progress-track">
+              <div id="epg-inspector-progress" class="epg-progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="epg-grid-wrapper" class="epg-grid-wrapper">
+          <div id="epg-timeline-header" class="epg-timeline-header"></div>
+          <div id="epg-rows" class="epg-rows"></div>
+        </div>
+      </section>
+
+      <!-- Tela: Busca Rápida -->
+      <section id="view-search" class="view" aria-label="Buscar" hidden>
+        <div class="search-header">
+          <h2 class="section-header__title">Buscar</h2>
+          <p class="section-header__subtitle">Pesquise por canais, filmes, séries ou programas no guia EPG em tempo real.</p>
+
+          <div class="search-bar-wrap">
+            <svg class="search-bar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M21 21l-4.35-4.35" />
+            </svg>
+            <input
+              type="search"
+              id="search-input"
+              class="search-input focusable"
+              data-focus-zone="search"
+              placeholder="Digite o nome do canal, filme, série ou programa..."
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button type="button" id="search-clear-btn" class="btn btn--glass btn--sm focusable" data-focus-zone="search" hidden>
+              Limpar
+            </button>
+          </div>
+
+          <div id="search-filters" class="filter-strip" role="tablist" aria-label="Filtrar busca">
+            <button type="button" class="filter-tab focusable is-active" data-search-filter="all" data-focus-zone="search">Tudo</button>
+            <button type="button" class="filter-tab focusable" data-search-filter="live" data-focus-zone="search">Ao Vivo</button>
+            <button type="button" class="filter-tab focusable" data-search-filter="movie" data-focus-zone="search">Filmes</button>
+            <button type="button" class="filter-tab focusable" data-search-filter="series" data-focus-zone="search">Séries</button>
+            <button type="button" class="filter-tab focusable" data-search-filter="epg" data-focus-zone="search">Programação EPG</button>
+          </div>
+        </div>
+
+        <p id="search-count" class="search-count"></p>
+        <div id="search-results" class="media-grid"></div>
+      </section>
+    </main>
+
+    <!-- Modal: Minhas Listas (Gerenciamento M3U, Arquivo Local e Xtream Codes) -->
+    <div id="modal-sources" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-sources-title" hidden>
+      <div class="modal-panel modal-panel--wide">
+        <div class="modal-header">
+          <div>
+            <h2 id="modal-sources-title" class="modal-title">Minhas Listas &amp; Fontes</h2>
+            <p class="modal-subtitle">Adicione múltiplas listas M3U/M3U8, arquivos locais ou Xtream Codes e ative ou desative cada fonte livremente.</p>
+          </div>
+          <button type="button" id="btn-close-sources" class="btn btn--glass btn--icon focusable" data-focus-zone="modal" aria-label="Fechar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="sources-layout">
+          <!-- Coluna Esquerda: Listas Salvas -->
+          <div class="sources-saved">
+            <div class="sources-saved__head">
+              <div>
+                <h3 class="sources-section-title">Fontes Salvas</h3>
+                <p id="sources-active-summary" class="sources-active-summary"></p>
+              </div>
+              <div class="sources-saved__head-actions">
+                <button type="button" id="btn-toggle-all-sources" class="btn btn--glass btn--sm focusable" data-focus-zone="modal" hidden>
+                  Ativar Todas
+                </button>
+                <button type="button" id="btn-restore-demo" class="btn btn--glass btn--sm focusable" data-focus-zone="modal">
+                  Catálogo Padrão
+                </button>
+              </div>
+            </div>
+            <div id="saved-sources-list" class="saved-sources-list"></div>
+          </div>
+
+          <!-- Coluna Direita: Adicionar Nova Fonte -->
+          <div class="sources-form-col">
+            <div class="source-tabs" role="tablist">
+              <button type="button" class="filter-tab focusable is-active" data-source-tab="m3u-url" data-focus-zone="modal">Link M3U + EPG</button>
+              <button type="button" class="filter-tab focusable" data-source-tab="m3u-file" data-focus-zone="modal">Arquivo Local</button>
+              <button type="button" class="filter-tab focusable" data-source-tab="xtream" data-focus-zone="modal">Xtream Codes</button>
+            </div>
+
+            <!-- Aba 1: Link M3U + EPG -->
+            <form id="form-m3u-url" class="source-form" data-tab-panel="m3u-url">
+              <div class="field">
+                <label for="m3u-name" class="field__label">Nome da Lista</label>
+                <input type="text" id="m3u-name" class="field__input focusable" data-focus-zone="modal" placeholder="Ex: Minha Lista IPTV 4K" required />
+              </div>
+              <div class="field">
+                <label for="m3u-url" class="field__label">URL da Playlist (.m3u / .m3u8)</label>
+                <input type="url" id="m3u-url" class="field__input focusable" data-focus-zone="modal" placeholder="https://servidor.exemplo/lista.m3u8" required />
+              </div>
+              <div class="field">
+                <label for="epg-url" class="field__label">URL do Guia EPG XMLTV (Opcional)</label>
+                <input type="url" id="epg-url" class="field__input focusable" data-focus-zone="modal" placeholder="https://servidor.exemplo/epg.xml ou .xml.gz" />
+              </div>
+              <div class="form-actions">
+                <button type="submit" id="btn-submit-m3u-url" class="btn btn--primary focusable" data-focus-zone="modal">
+                  Salvar e Carregar Lista
+                </button>
+              </div>
+            </form>
+
+            <!-- Aba 2: Arquivo M3U Local -->
+            <form id="form-m3u-file" class="source-form" data-tab-panel="m3u-file" hidden>
+              <div class="field">
+                <label for="local-name" class="field__label">Nome da Lista Local</label>
+                <input type="text" id="local-name" class="field__input focusable" data-focus-zone="modal" placeholder="Ex: Lista Pendrive Sala" />
+              </div>
+              <div class="field">
+                <label for="local-file-input" class="field__label">Selecionar Arquivo (.m3u ou .m3u8)</label>
+                <div class="file-picker-row">
+                  <input type="file" id="local-file-input" accept=".m3u,.m3u8,audio/x-mpegurl,application/vnd.apple.mpegurl" class="file-input-hidden" />
+                  <button type="button" id="btn-pick-file" class="btn btn--glass focusable" data-focus-zone="modal">
+                    Escolher Arquivo do Dispositivo
+                  </button>
+                  <span id="local-file-name" class="file-name-label">Nenhum arquivo selecionado</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="local-epg-url" class="field__label">URL do EPG XMLTV (Opcional)</label>
+                <input type="url" id="local-epg-url" class="field__input focusable" data-focus-zone="modal" placeholder="https://servidor.exemplo/epg.xml" />
+              </div>
+              <div class="form-actions">
+                <button type="submit" id="btn-submit-m3u-file" class="btn btn--primary focusable" data-focus-zone="modal">
+                  Importar Arquivo Local
+                </button>
+              </div>
+            </form>
+
+            <!-- Aba 3: Xtream Codes API -->
+            <form id="form-xtream" class="source-form" data-tab-panel="xtream" hidden>
+              <div class="field">
+                <label for="xtream-name" class="field__label">Nome da Lista</label>
+                <input type="text" id="xtream-name" class="field__input focusable" data-focus-zone="modal" placeholder="Ex: Servidor Xtream Principal" required />
+              </div>
+              <div class="field">
+                <label for="xtream-host" class="field__label">URL do Servidor (Host:Porta)</label>
+                <input type="url" id="xtream-host" class="field__input focusable" data-focus-zone="modal" placeholder="http://tv.servidor.com:8080" required />
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="xtream-user" class="field__label">Usuário</label>
+                  <input type="text" id="xtream-user" class="field__input focusable" data-focus-zone="modal" placeholder="usuario" required />
+                </div>
+                <div class="field">
+                  <label for="xtream-pass" class="field__label">Senha</label>
+                  <input type="password" id="xtream-pass" class="field__input focusable" data-focus-zone="modal" placeholder="••••••••" required />
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="submit" id="btn-submit-xtream" class="btn btn--primary focusable" data-focus-zone="modal">
+                  Conectar via Xtream Codes
+                </button>
+              </div>
+            </form>
+
+            <p id="sources-feedback" class="sources-feedback" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Detalhes do Canal / Filme / Série -->
+    <div id="modal-details" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="details-title" hidden>
+      <div class="modal-panel modal-panel--details">
+        <div class="details-hero">
+          <img id="details-image" class="details-hero__img" src="" alt="" referrerpolicy="no-referrer" />
+          <div class="details-hero__scrim"></div>
+          <button type="button" id="btn-close-details" class="btn btn--glass btn--icon details-close focusable" data-focus-zone="modal" aria-label="Fechar detalhes">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="details-body">
+          <div class="details-header">
+            <div id="details-poster-wrap" class="details-poster-wrap" hidden>
+              <img id="details-poster" class="details-poster" src="" alt="" referrerpolicy="no-referrer" />
+            </div>
+            <div class="details-header__info">
+              <p id="details-meta" class="hero__meta"></p>
+              <h2 id="details-title" class="details-title"></h2>
+              <p id="details-desc" class="details-desc"></p>
+            </div>
+          </div>
+
+          <div id="details-epg-box" class="details-epg-box" hidden>
+            <div class="details-epg-row">
+              <span class="details-epg-label">Agora</span>
+              <span id="details-epg-now" class="details-epg-value"></span>
+            </div>
+            <div class="details-epg-row">
+              <span class="details-epg-label">A seguir</span>
+              <span id="details-epg-next" class="details-epg-value"></span>
+            </div>
+          </div>
+
+          <div id="details-episodes" class="details-episodes" hidden></div>
+
+          <div class="details-actions">
+            <button type="button" id="btn-details-play" class="btn btn--primary focusable" data-focus-zone="modal">
+              <svg class="btn__icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M8 5.14v14l11-7-11-7z" />
+              </svg>
+              <span>Assistir Agora</span>
+            </button>
+            <button type="button" id="btn-details-back" class="btn btn--glass focusable" data-focus-zone="modal">
+              Voltar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Confirmação de Saída do Aplicativo (Botão Voltar no Tizen) -->
+    <div id="modal-exit" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="exit-title" hidden>
+      <div class="modal-panel modal-panel--compact">
+        <h2 id="exit-title" class="modal-title">Sair do LuminUs TV?</h2>
+        <p class="modal-subtitle">Deseja encerrar a reprodução e sair do aplicativo?</p>
+        <div class="exit-actions">
+          <button type="button" id="btn-exit-cancel" class="btn btn--primary focusable" data-focus-zone="modal">
+            Continuar Assistindo
+          </button>
+          <button type="button" id="btn-exit-confirm" class="btn btn--glass focusable" data-focus-zone="modal">
+            Sair do Aplicativo
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Overlay: Player Universal de Vídeo em Tela Cheia -->
+    <div id="player-overlay" class="player-overlay" role="dialog" aria-modal="true" aria-label="Reprodutor de Vídeo" hidden>
+      <video id="video-element" class="player-video" playsinline autoplay></video>
+
+      <!-- Estado de Carregamento / Erro do Stream -->
+      <div id="player-buffering" class="player-buffering" hidden>
+        <div class="player-spinner"></div>
+        <p id="player-status-text" class="player-status-text">Conectando ao stream...</p>
+      </div>
+
+      <!-- OSD (On-Screen Display) com Auto-Hide após 3 segundos -->
+      <div id="player-osd" class="player-osd">
+        <div class="player-osd__top">
+          <button type="button" id="player-back-btn" class="btn btn--glass btn--sm focusable" data-focus-zone="player">
+            <svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+            <span>Voltar</span>
+          </button>
+
+          <div class="player-channel-info">
+            <p id="player-meta" class="player-meta"></p>
+            <h2 id="player-title" class="player-title"></h2>
+          </div>
+
+          <div id="player-live-indicator" class="player-live-indicator" hidden>
+            <span class="live-dot" aria-hidden="true"></span>
+            <span>AO VIVO</span>
+          </div>
+        </div>
+
+        <div class="player-osd__bottom">
+          <!-- Informações EPG para Canais Ao Vivo -->
+          <div id="player-epg-panel" class="player-epg-panel" hidden>
+            <div class="player-epg-card">
+              <span class="player-epg-kicker">Agora</span>
+              <p id="player-epg-now-title" class="player-epg-name">—</p>
+              <div class="player-epg-meta-row">
+                <span id="player-epg-now-time" class="tabular-nums">--:-- — --:--</span>
+                <span id="player-epg-now-pct" class="tabular-nums">0%</span>
+              </div>
+              <div class="epg-progress-track">
+                <div id="player-epg-progress" class="epg-progress-fill" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="player-epg-card player-epg-card--muted">
+              <span class="player-epg-kicker">A seguir</span>
+              <p id="player-epg-next-title" class="player-epg-name">—</p>
+              <span id="player-epg-next-time" class="player-epg-next-time tabular-nums">--:-- — --:--</span>
+            </div>
+          </div>
+
+          <!-- Barra de Progresso VOD -->
+          <div id="player-vod-bar" class="player-vod-bar" hidden>
+            <span id="player-current-time" class="player-time tabular-nums">00:00</span>
+            <button type="button" id="player-seekbar" class="player-seekbar focusable" data-focus-zone="player" aria-label="Barra de progresso do vídeo">
+              <span class="player-seekbar__track">
+                <span id="player-seekbar-fill" class="player-seekbar__fill" style="width: 0%"></span>
+              </span>
+            </button>
+            <span id="player-duration" class="player-time tabular-nums">00:00</span>
+          </div>
+
+          <!-- Controles de Reprodução -->
+          <div class="player-controls">
+            <button type="button" id="player-rw-btn" class="btn btn--glass focusable" data-focus-zone="player" aria-label="Retroceder 10 segundos">
+              <svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M11 17l-5-5 5-5M18 17l-5-5 5-5" />
+              </svg>
+              <span>-10s</span>
+            </button>
+
+            <button type="button" id="player-playpause-btn" class="btn btn--primary focusable" data-focus-zone="player" aria-label="Reproduzir ou Pausar">
+              <svg id="player-icon-pause" class="btn__icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M6 5h4v14H6zM14 5h4v14h-4z" />
+              </svg>
+              <svg id="player-icon-play" class="btn__icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden>
+                <path d="M8 5.14v14l11-7-11-7z" />
+              </svg>
+              <span id="player-playpause-label">Pausar</span>
+            </button>
+
+            <button type="button" id="player-ff-btn" class="btn btn--glass focusable" data-focus-zone="player" aria-label="Avançar 10 segundos">
+              <span>+10s</span>
+              <svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M13 17l5-5-5-5M6 17l5-5-5-5" />
+              </svg>
+            </button>
+
+            <button type="button" id="player-ch-prev" class="btn btn--glass focusable" data-focus-zone="player" hidden>
+              <span>Canal Anterior</span>
+            </button>
+
+            <button type="button" id="player-ch-next" class="btn btn--glass focusable" data-focus-zone="player" hidden>
+              <span>Próximo Canal</span>
+            </button>
+
+            <button type="button" id="player-mute-btn" class="btn btn--glass focusable" data-focus-zone="player" aria-label="Silenciar áudio">
+              <span id="player-mute-label">Áudio Ativo</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notificação Toast Sutil para Troca de Canal / Feedback -->
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  </div>
+</body>
+</html>

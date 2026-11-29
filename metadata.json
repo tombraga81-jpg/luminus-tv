@@ -1,0 +1,6 @@
+{
+  "name": "Lumina TV — Media Player & IPTV para Samsung Tizen",
+  "description": "Aplicativo Web 10-foot UI estilo Apple TV+ para Samsung Tizen TV com suporte a listas M3U/M3U8, Xtream Codes API, guia de programação EPG (XMLTV) e player universal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

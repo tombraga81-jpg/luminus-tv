@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<widget xmlns="http://www.w3.org/ns/widgets"
+        xmlns:tizen="http://tizen.org/ns/widgets"
+        id="http://luminus.tizen.tv/LuminUsPlayer"
+        version="1.0.0"
+        viewmodes="maximized">
+
+    <!-- Identificação do Aplicativo na Samsung TV -->
+    <tizen:application id="LuminUsTV1.LuminUsPlayer"
+                       package="LuminUsTV1"
+                       required_version="5.0"
+                       launch_mode="single"/>
+
+    <name>LuminUs TV</name>
+    <description>Reprodutor de Mídia e IPTV 10-foot UI inspirado no tvOS para Samsung Tizen Smart TV com suporte a M3U, Xtream Codes e EPG XMLTV.</description>
+    <author href="https://luminus.tizen.tv">LuminUs TV Engineering</author>
+
+    <!-- Ponto de Entrada Principal -->
+    <content src="index.html"/>
+
+    <!-- Ícone e Tela de Carregamento (Opcional no pacote final) -->
+    <!-- <icon src="icon.png"/> -->
+
+    <!-- Perfil Alvo: Samsung Smart TV -->
+    <tizen:profile name="tv"/>
+
+    <!-- Suporte a telas Full HD (1920x1080) e 4K UHD (3840x2160) -->
+    <feature name="http://tizen.org/feature/screen.size.normal.1080.1920"/>
+    <feature name="http://tizen.org/feature/screen.size.normal.2160.3840"/>
+    <feature name="http://tizen.org/feature/network.internet"/>
+
+    <!-- Acesso Externo Irrestrito para Playlists IPTV, Streams e EPG Remotos -->
+    <access origin="*" subdomains="true"/>
+
+    <!-- Privilégios Necessários do Tizen OS -->
+    <tizen:privilege name="http://tizen.org/privilege/internet"/>
+    <tizen:privilege name="http://tizen.org/privilege/tv.inputdevice"/>
+    <tizen:privilege name="http://tizen.org/privilege/application.launch"/>
+    <tizen:privilege name="http://tizen.org/privilege/filesystem.read"/>
+    <tizen:privilege name="http://tizen.org/privilege/unlimitedstorage"/>
+
+    <!-- Configurações de Execução na TV (Orientação Paisagem, Teclas de Hardware e Sem Cursor Padrão Forçado) -->
+    <tizen:setting screen-orientation="landscape"
+                   context-menu="disable"
+                   background-support="disable"
+                   encryption="disable"
+                   install-location="auto"
+                   hwkey-event="enable"/>
+
+    <!-- Política de Rede e Conteúdo Misto para Streams HTTP/HTTPS -->
+    <tizen:allow-navigation>*</tizen:allow-navigation>
+    <tizen:metadata key="http://samsung.com/tv/metadata/devel.api.version" value="1.0"/>
+    <tizen:metadata key="http://samsung.com/tv/metadata/use.preview" value="false"/>
+</widget>
