@@ -57,40 +57,54 @@
 
     <!-- Área Principal de Conteúdo -->
     <main id="main-content" class="main-content" role="main">
-      <!-- Tela: Início (Hero Banner + Carrosséis Dinâmicos) -->
+      <!-- Tela: Início (Spotlight Editorial + Sugestões + Carrosséis Dinâmicos) -->
       <section id="view-home" class="view view--active" aria-label="Início">
         <div id="hero-banner" class="hero">
-          <div class="hero__backdrop">
-            <img id="hero-ambient" class="hero__ambient" src="" alt="" aria-hidden="true" referrerpolicy="no-referrer" hidden />
-            <img id="hero-image" class="hero__img" src="" alt="" referrerpolicy="no-referrer" />
-            <div class="hero__scrim-bottom"></div>
-            <div class="hero__scrim-left"></div>
-          </div>
+          <div class="hero__card">
+            <div class="hero__main">
+              <div class="hero__content">
+                <div class="hero__badges">
+                  <span id="hero-kicker" class="hero__kicker">Sugestão para Assistir</span>
+                  <span id="hero-rating" class="imdb-badge" hidden></span>
+                </div>
+                <p id="hero-meta" class="hero__meta"></p>
+                <h1 id="hero-title" class="hero__title"></h1>
+                <p id="hero-epg" class="hero__epg" hidden></p>
+                <p id="hero-desc" class="hero__desc"></p>
 
-          <div class="hero__content">
-            <p id="hero-meta" class="hero__meta"></p>
-            <h1 id="hero-title" class="hero__title"></h1>
-            <p id="hero-epg" class="hero__epg"></p>
-            <p id="hero-desc" class="hero__desc"></p>
+                <div class="hero__actions">
+                  <button type="button" id="hero-play-btn" class="btn btn--primary focusable" data-focus-zone="hero">
+                    <svg class="btn__icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M8 5.14v14l11-7-11-7z" />
+                    </svg>
+                    <span>Assistir Agora</span>
+                  </button>
+                  <button type="button" id="hero-details-btn" class="btn btn--glass focusable" data-focus-zone="hero">
+                    <svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M12 16v-4M12 8h.01" />
+                    </svg>
+                    <span>Detalhes</span>
+                  </button>
+                </div>
+              </div>
 
-            <div class="hero__actions">
-              <button type="button" id="hero-play-btn" class="btn btn--primary focusable" data-focus-zone="hero">
-                <svg class="btn__icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M8 5.14v14l11-7-11-7z" />
-                </svg>
-                <span>Assistir</span>
-              </button>
-              <button type="button" id="hero-details-btn" class="btn btn--glass focusable" data-focus-zone="hero">
-                <svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <circle cx="12" cy="12" r="9" />
-                  <path d="M12 16v-4M12 8h.01" />
-                </svg>
-                <span>Detalhes</span>
-              </button>
+              <div id="hero-poster-wrap" class="hero__poster-wrap">
+                <img id="hero-poster" class="hero__poster" src="" alt="" referrerpolicy="no-referrer" hidden />
+                <div id="hero-poster-fallback" class="hero__poster-fallback" hidden>
+                  <span id="hero-poster-initials">TV</span>
+                </div>
+              </div>
+            </div>
+
+            <div id="hero-suggestions-wrap" class="hero__suggestions-wrap" hidden>
+              <div class="hero__suggestions-head">
+                <span class="hero__suggestions-label">Sugestões em Destaque</span>
+                <div id="hero-dots" class="hero__indicators" aria-hidden="true"></div>
+              </div>
+              <div id="hero-suggestions" class="hero__suggestions" aria-label="Sugestões de filmes e séries"></div>
             </div>
           </div>
-
-          <div id="hero-dots" class="hero__indicators" aria-hidden="true"></div>
         </div>
 
         <div id="home-carousels" class="carousels-container"></div>
@@ -106,11 +120,40 @@
         </div>
 
         <div id="catalog-categories" class="filter-strip" role="tablist" aria-label="Categorias"></div>
-        <div id="catalog-grid" class="media-grid"></div>
-        <div id="catalog-more-wrap" class="catalog-more-wrap" hidden>
-          <button type="button" id="btn-catalog-more" class="btn btn--glass focusable" data-focus-zone="catalog">
-            Carregar mais títulos
-          </button>
+
+        <div id="catalog-workspace" class="catalog-workspace">
+          <div class="catalog-main-col">
+            <div id="catalog-grid" class="media-grid"></div>
+            <div id="catalog-more-wrap" class="catalog-more-wrap" hidden>
+              <button type="button" id="btn-catalog-more" class="btn btn--glass focusable" data-focus-zone="catalog">
+                Carregar mais títulos
+              </button>
+            </div>
+          </div>
+
+          <!-- Painel Lateral de Prévia (Filmes e Séries: Poster, IMDb e Sinopse) -->
+          <aside id="catalog-inspector" class="catalog-inspector" aria-label="Detalhes do item selecionado" hidden>
+            <div class="catalog-inspector__card">
+              <div class="catalog-inspector__top">
+                <div id="inspector-poster-wrap" class="catalog-inspector__poster-wrap">
+                  <img id="inspector-poster" class="catalog-inspector__poster" src="" alt="" referrerpolicy="no-referrer" hidden />
+                  <div id="inspector-poster-fallback" class="catalog-inspector__poster-fallback">TV</div>
+                </div>
+                <div class="catalog-inspector__head">
+                  <div class="catalog-inspector__badges">
+                    <span id="inspector-imdb" class="imdb-badge">★ IMDb —</span>
+                    <span id="inspector-year" class="inspector-tag" hidden></span>
+                  </div>
+                  <p id="inspector-meta" class="catalog-inspector__meta"></p>
+                  <h3 id="inspector-title" class="catalog-inspector__title">Selecione um título</h3>
+                </div>
+              </div>
+              <div class="catalog-inspector__body">
+                <span class="catalog-inspector__label">Sinopse</span>
+                <p id="inspector-desc" class="catalog-inspector__desc">Passe o controle sobre um filme ou série para ver a nota IMDb e a sinopse completa.</p>
+              </div>
+            </div>
+          </aside>
         </div>
       </section>
 
@@ -321,7 +364,10 @@
               <img id="details-poster" class="details-poster" src="" alt="" referrerpolicy="no-referrer" />
             </div>
             <div class="details-header__info">
-              <p id="details-meta" class="hero__meta"></p>
+              <div class="details-meta-row">
+                <span id="details-imdb" class="imdb-badge" hidden></span>
+                <p id="details-meta" class="hero__meta"></p>
+              </div>
               <h2 id="details-title" class="details-title"></h2>
               <p id="details-desc" class="details-desc"></p>
             </div>
@@ -421,6 +467,15 @@
               <p id="player-epg-next-title" class="player-epg-name">—</p>
               <span id="player-epg-next-time" class="player-epg-next-time tabular-nums">--:-- — --:--</span>
             </div>
+          </div>
+
+          <!-- Miniaturas de Episódios (Séries: Anteriores e Próximos acima dos controles) -->
+          <div id="player-episodes-strip" class="player-episodes-strip" hidden>
+            <div class="player-episodes-strip__header">
+              <span id="player-episodes-label" class="player-episodes-strip__title">Episódios da Temporada</span>
+              <span class="player-episodes-strip__hint">Selecione um episódio para trocar direto</span>
+            </div>
+            <div id="player-episodes-track" class="player-episodes-track" aria-label="Episódios da série"></div>
           </div>
 
           <!-- Barra de Progresso VOD -->
