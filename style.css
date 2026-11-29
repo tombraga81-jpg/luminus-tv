@@ -1,5 +1,5 @@
 /* ==========================================================================
-   LuminUs TV — Samsung Tizen Smart TV 10-Foot UI Stylesheet (v1.4.0)
+   LuminUs TV — Samsung Tizen Smart TV 10-Foot UI Stylesheet (v1.4.1)
    Otimizado para 1920x1080 (Full HD) e 4K UHD · Tizen 5.5+ (Chromium 69)
    Sistema Multi-Tema (Dark OLED padrão, Midnight, Cinema Gold, Floresta, Claro)
    ========================================================================== */
@@ -881,13 +881,15 @@ button {
 
 .media-card {
   position: relative;
+  display: block;
   width: 15.2rem;
+  min-width: 0;
+  max-width: 100%;
   flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
   text-align: left;
   border-radius: var(--radius-card);
   background: transparent;
+  box-sizing: border-box;
 }
 
 .media-card--poster {
@@ -896,6 +898,7 @@ button {
 
 .media-card__thumb-wrap {
   position: relative;
+  display: block;
   width: 100%;
   height: 0;
   padding-bottom: 56.25%;
@@ -915,20 +918,24 @@ button {
 
 .media-card__fav-badge {
   position: absolute;
-  top: 0.42rem;
-  left: 0.42rem;
+  top: 0.38rem;
+  left: 0.48rem;
   z-index: 3;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.55rem;
-  height: 1.55rem;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.78);
-  border: 1px solid rgba(245, 197, 24, 0.7);
-  color: #F5C518;
-  font-size: 0.84rem;
+  display: inline-block;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  color: #FFFFFF;
+  font-size: 1.15rem;
   line-height: 1;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9), 0 0 2px rgba(0, 0, 0, 0.95);
+  pointer-events: none;
+}
+
+html[data-theme="light"] .media-card__fav-badge {
+  color: #0D111A;
+  text-shadow: 0 1px 4px rgba(255, 255, 255, 0.95), 0 0 2px rgba(255, 255, 255, 0.98);
 }
 
 .media-card__img {
@@ -1021,25 +1028,39 @@ button {
 }
 
 .media-card__info {
-  padding: 0.55rem 0.15rem 0.15rem;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 0.52rem 0.22rem 0.18rem;
+  overflow: hidden;
+  box-sizing: border-box;
 }
 
 .media-card__title {
-  font-size: 1rem;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  font-size: 0.96rem;
   font-weight: 600;
   color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  box-sizing: border-box;
 }
 
 .media-card__subtitle {
+  display: block;
+  width: 100%;
+  max-width: 100%;
   margin-top: 0.16rem;
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   color: var(--text-secondary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  box-sizing: border-box;
 }
 
 /* ==========================================================================
@@ -1274,6 +1295,8 @@ button {
 
 .media-grid .media-card {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
 }
 
 /* Painel Lateral Direito de Prévia IMDb Alongado até o Fim da Tela (Filmes e Séries) */
@@ -2343,9 +2366,9 @@ button {
   color: var(--accent-success);
 }
 
-/* Janela Dedicada de Detalhes (Tela Cheia para Filmes, Séries e Canais) */
+/* Janela Dedicada de Detalhes (Tela Cheia Compacta para 1080p TV — Episódios Sempre Visíveis) */
 .view--details {
-  padding-bottom: 3rem;
+  padding-bottom: 1.5rem;
 }
 
 .details-page {
@@ -2360,7 +2383,7 @@ button {
   top: 0;
   right: 0;
   left: 0;
-  height: 28rem;
+  height: 22rem;
   background: var(--bg-card);
   overflow: hidden;
   pointer-events: none;
@@ -2400,7 +2423,7 @@ html[data-theme="light"] .details-page__scrim {
 .details-page__inner {
   position: relative;
   z-index: 2;
-  padding: calc(var(--nav-height) + 1rem) var(--safe-x) 2rem;
+  padding: calc(var(--nav-height) + 0.45rem) var(--safe-x) 1.25rem;
   display: flex;
   flex-direction: column;
 }
@@ -2409,11 +2432,11 @@ html[data-theme="light"] .details-page__scrim {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 1.45rem;
+  margin-bottom: 0.65rem;
 }
 
 .details-page__origin {
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   font-weight: 600;
   color: var(--text-muted);
   text-transform: uppercase;
@@ -2423,14 +2446,14 @@ html[data-theme="light"] .details-page__scrim {
 .details-page__hero {
   display: flex;
   align-items: flex-start;
-  padding: 1.6rem 1.9rem;
+  padding: 1rem 1.35rem;
   border-radius: var(--radius-panel);
   background: var(--bg-panel);
   border: 1px solid var(--border-subtle);
 }
 
 .details-page__hero > :not([hidden]) + :not([hidden]) {
-  margin-left: 1.85rem;
+  margin-left: 1.45rem;
 }
 
 .details-poster-wrap {
@@ -2441,20 +2464,20 @@ html[data-theme="light"] .details-page__scrim {
 
 .details-poster {
   display: block;
-  width: 12.2rem;
+  width: 8.6rem;
   height: auto;
-  max-height: 18.2rem;
+  max-height: 12.4rem;
   object-fit: cover;
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--bg-card-logo);
   border: 1px solid var(--border-subtle);
 }
 
 .details-poster--logo {
   width: auto;
-  padding: 0.85rem 1.1rem;
-  max-width: 13.5rem;
-  max-height: 9.2rem;
+  padding: 0.75rem 1rem;
+  max-width: 11.5rem;
+  max-height: 7.5rem;
   object-fit: contain;
   background: var(--bg-card-logo);
 }
@@ -2470,11 +2493,11 @@ html[data-theme="light"] .details-page__scrim {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  margin-bottom: 0.45rem;
+  margin-bottom: 0.3rem;
 }
 
 .details-meta-row > :not([hidden]) + :not([hidden]) {
-  margin-left: 0.6rem;
+  margin-left: 0.55rem;
 }
 
 .details-meta-row .hero__meta {
@@ -2483,28 +2506,36 @@ html[data-theme="light"] .details-page__scrim {
 
 .details-title {
   font-family: var(--font-display);
-  font-size: 2.25rem;
+  font-size: 1.82rem;
   font-weight: 700;
   line-height: 1.12;
   color: var(--text-primary);
-  margin-bottom: 0.7rem;
+  margin-bottom: 0.4rem;
   letter-spacing: -0.02em;
 }
 
 .details-desc {
-  font-size: 1rem;
+  font-size: 0.92rem;
   color: var(--text-secondary);
-  line-height: 1.58;
+  line-height: 1.44;
   max-width: 54rem;
   margin-bottom: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.details-page--series .details-desc {
+  -webkit-line-clamp: 3;
 }
 
 .details-epg-box {
-  padding: 0.85rem 1.1rem;
+  padding: 0.75rem 1rem;
   border-radius: 12px;
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
-  margin-top: 1rem;
+  margin-top: 0.75rem;
   display: flex;
   flex-direction: column;
 }
@@ -2536,19 +2567,19 @@ html[data-theme="light"] .details-page__scrim {
 .details-episodes {
   display: flex;
   flex-direction: column;
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.5rem;
 }
 
 .details-episodes--page {
-  margin-top: 1.65rem;
-  padding: 1.35rem 1.65rem;
+  margin-top: 0.85rem;
+  padding: 0.85rem 1.25rem 0.95rem;
   border-radius: var(--radius-panel);
   background: var(--bg-panel);
   border: 1px solid var(--border-subtle);
 }
 
 .details-episodes > * + * {
-  margin-top: 0.75rem;
+  margin-top: 0.55rem;
 }
 
 .details-episodes__head {
@@ -2558,7 +2589,7 @@ html[data-theme="light"] .details-page__scrim {
 }
 
 .details-episodes__summary {
-  font-size: 0.92rem;
+  font-size: 0.88rem;
   font-weight: 600;
   color: var(--text-secondary);
 }
@@ -2566,22 +2597,22 @@ html[data-theme="light"] .details-page__scrim {
 .details-seasons {
   display: flex;
   flex-wrap: wrap;
-  margin: -0.25rem;
+  margin: -0.2rem;
 }
 
 .details-seasons > * {
-  margin: 0.25rem;
+  margin: 0.2rem;
 }
 
 .details-episodes-list {
   display: flex;
   overflow-x: auto;
-  padding: 0.4rem 0.2rem 0.55rem;
+  padding: 0.3rem 0.15rem 0.45rem;
   scrollbar-width: none;
 }
 
 .details-episodes-list > * + * {
-  margin-left: 0.85rem;
+  margin-left: 0.75rem;
 }
 
 .details-episodes-list::-webkit-scrollbar {
@@ -2589,18 +2620,18 @@ html[data-theme="light"] .details-page__scrim {
 }
 
 .episode-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  min-width: 14.2rem;
-  max-width: 15.2rem;
-  border-radius: 12px;
+  display: block;
+  width: 12.6rem;
+  min-width: 12.6rem;
+  max-width: 12.6rem;
+  border-radius: 11px;
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
   color: var(--text-primary);
   text-align: left;
   overflow: hidden;
   flex-shrink: 0;
+  box-sizing: border-box;
 }
 
 .episode-btn.is-watched {
@@ -2661,13 +2692,12 @@ html[data-theme="light"] .details-page__scrim {
 }
 
 .episode-btn__body {
-  padding: 0.5rem 0.7rem 0.6rem;
-  display: flex;
-  flex-direction: column;
-}
-
-.episode-btn__body > * + * {
-  margin-top: 0.14rem;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  padding: 0.45rem 0.65rem 0.55rem;
+  overflow: hidden;
+  box-sizing: border-box;
 }
 
 .episode-btn.is-focused {
@@ -2677,14 +2707,18 @@ html[data-theme="light"] .details-page__scrim {
 }
 
 .episode-btn__num {
-  font-size: 0.74rem;
+  display: block;
+  font-size: 0.72rem;
   font-weight: 700;
   opacity: 0.78;
 }
 
 .episode-btn__title {
+  display: block;
   width: 100%;
-  font-size: 0.84rem;
+  max-width: 100%;
+  margin-top: 0.12rem;
+  font-size: 0.82rem;
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
@@ -2695,7 +2729,7 @@ html[data-theme="light"] .details-page__scrim {
 .exit-actions {
   display: flex;
   flex-wrap: wrap;
-  margin-top: 1.2rem;
+  margin-top: 0.85rem;
 }
 
 .details-actions > :not([hidden]) + :not([hidden]),
@@ -2878,31 +2912,43 @@ html[data-theme="light"] .details-page__scrim {
 .player-osd__bottom {
   display: flex;
   flex-direction: column;
-}
-
-.player-osd__bottom > :not([hidden]) + :not([hidden]) {
-  margin-top: 1rem;
+  width: 100%;
 }
 
 .player-epg-panel {
   display: grid;
-  grid-template-columns: 1.4fr 1fr;
-  grid-gap: 0.85rem;
-  gap: 0.85rem;
+  grid-template-columns: 1fr 1fr;
+  grid-gap: 1rem;
+  gap: 1rem;
+  align-items: stretch;
+  margin-bottom: 1.05rem;
 }
 
 .player-epg-card {
-  padding: 0.85rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  padding: 0.95rem 1.25rem;
   border-radius: 13px;
   background: rgba(14, 14, 18, 0.94);
   border: 1px solid rgba(255, 255, 255, 0.16);
 }
 
 .player-epg-card--muted {
-  opacity: 0.8;
+  opacity: 0.85;
+}
+
+.player-epg-card__top {
+  min-width: 0;
+}
+
+.player-epg-card__bottom {
+  margin-top: 0.45rem;
 }
 
 .player-epg-kicker {
+  display: block;
   font-size: 0.74rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -2912,7 +2958,7 @@ html[data-theme="light"] .details-page__scrim {
 
 .player-epg-name {
   margin-top: 0.2rem;
-  font-size: 1.02rem;
+  font-size: 1.04rem;
   font-weight: 600;
   color: #FFFFFF;
   white-space: nowrap;
@@ -2920,17 +2966,27 @@ html[data-theme="light"] .details-page__scrim {
   text-overflow: ellipsis;
 }
 
+.player-epg-desc {
+  margin-top: 0.28rem;
+  font-size: 0.84rem;
+  line-height: 1.38;
+  color: rgba(248, 248, 250, 0.78);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
 .player-epg-meta-row {
   display: flex;
   justify-content: space-between;
   font-size: 0.82rem;
   color: rgba(248, 248, 250, 0.76);
-  margin: 0.32rem 0 0.4rem;
+  margin: 0 0 0.4rem;
 }
 
 .player-epg-next-time {
   display: block;
-  margin-top: 0.32rem;
   font-size: 0.82rem;
   color: rgba(248, 248, 250, 0.76);
 }
@@ -2940,6 +2996,7 @@ html[data-theme="light"] .details-page__scrim {
   display: flex;
   flex-direction: column;
   padding: 0.65rem 0.9rem 0.55rem;
+  margin-bottom: 0.95rem;
   border-radius: 13px;
   background: rgba(14, 14, 18, 0.94);
   border: 1px solid rgba(255, 255, 255, 0.15);
@@ -2979,6 +3036,7 @@ html[data-theme="light"] .details-page__scrim {
 }
 
 .player-ep-card {
+  display: block;
   width: 11.2rem;
   flex-shrink: 0;
   border-radius: 9px;
@@ -2987,8 +3045,7 @@ html[data-theme="light"] .details-page__scrim {
   color: #F8F8FA;
   text-align: left;
   overflow: hidden;
-  display: flex;
-  flex-direction: column;
+  box-sizing: border-box;
 }
 
 .player-ep-card.is-current {
@@ -3076,6 +3133,7 @@ html[data-theme="light"] .details-page__scrim {
 .player-vod-bar {
   display: flex;
   align-items: center;
+  margin-bottom: 0.95rem;
 }
 
 .player-vod-bar > * + * {
@@ -3119,12 +3177,14 @@ html[data-theme="light"] .details-page__scrim {
 .player-controls {
   display: flex;
   align-items: center;
+  justify-content: center;
   flex-wrap: wrap;
-  margin: -0.35rem;
+  width: 100%;
+  margin: 0;
 }
 
-.player-controls > * {
-  margin: 0.35rem;
+.player-controls > :not([hidden]) {
+  margin: 0.2rem 0.42rem;
 }
 
 /* ==========================================================================

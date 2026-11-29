@@ -537,20 +537,30 @@
           <!-- Informações EPG para Canais Ao Vivo -->
           <div id="player-epg-panel" class="player-epg-panel" hidden>
             <div class="player-epg-card">
-              <span class="player-epg-kicker">Agora</span>
-              <p id="player-epg-now-title" class="player-epg-name">—</p>
-              <div class="player-epg-meta-row">
-                <span id="player-epg-now-time" class="tabular-nums">--:-- — --:--</span>
-                <span id="player-epg-now-pct" class="tabular-nums">0%</span>
+              <div class="player-epg-card__top">
+                <span class="player-epg-kicker">Agora</span>
+                <p id="player-epg-now-title" class="player-epg-name">—</p>
+                <p id="player-epg-now-desc" class="player-epg-desc" hidden></p>
               </div>
-              <div class="epg-progress-track">
-                <div id="player-epg-progress" class="epg-progress-fill" style="width: 0%"></div>
+              <div class="player-epg-card__bottom">
+                <div class="player-epg-meta-row">
+                  <span id="player-epg-now-time" class="tabular-nums">--:-- — --:--</span>
+                  <span id="player-epg-now-pct" class="tabular-nums">0%</span>
+                </div>
+                <div class="epg-progress-track">
+                  <div id="player-epg-progress" class="epg-progress-fill" style="width: 0%"></div>
+                </div>
               </div>
             </div>
             <div class="player-epg-card player-epg-card--muted">
-              <span class="player-epg-kicker">A seguir</span>
-              <p id="player-epg-next-title" class="player-epg-name">—</p>
-              <span id="player-epg-next-time" class="player-epg-next-time tabular-nums">--:-- — --:--</span>
+              <div class="player-epg-card__top">
+                <span class="player-epg-kicker">A seguir</span>
+                <p id="player-epg-next-title" class="player-epg-name">—</p>
+                <p id="player-epg-next-desc" class="player-epg-desc" hidden></p>
+              </div>
+              <div class="player-epg-card__bottom">
+                <span id="player-epg-next-time" class="player-epg-next-time tabular-nums">--:-- — --:--</span>
+              </div>
             </div>
           </div>
 

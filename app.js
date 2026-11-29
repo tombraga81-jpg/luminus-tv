@@ -2341,11 +2341,23 @@
       const { now, next, progress } = EPGStore.getNowAndNext(this.currentItem);
 
       $('player-epg-now-title').textContent = now ? now.title : 'Programação Ao Vivo';
+      const nowDescEl = $('player-epg-now-desc');
+      if (nowDescEl) {
+        const nowDesc = now && now.desc ? String(now.desc).trim() : '';
+        nowDescEl.textContent = nowDesc;
+        nowDescEl.hidden = !nowDesc;
+      }
       $('player-epg-now-time').textContent = now ? `${formatTimeHM(now.start)} — ${formatTimeHM(now.stop)}` : 'Transmissão contínua';
       $('player-epg-now-pct').textContent = `${progress}%`;
       $('player-epg-progress').style.width = `${progress}%`;
 
       $('player-epg-next-title').textContent = next ? next.title : 'Sem informação seguinte';
+      const nextDescEl = $('player-epg-next-desc');
+      if (nextDescEl) {
+        const nextDesc = next && next.desc ? String(next.desc).trim() : '';
+        nextDescEl.textContent = nextDesc;
+        nextDescEl.hidden = !nextDesc;
+      }
       $('player-epg-next-time').textContent = next ? `${formatTimeHM(next.start)} — ${formatTimeHM(next.stop)}` : '--:--';
     },
 
@@ -4585,6 +4597,10 @@
     }
 
     // Abre janela dedicada em tela cheia (#view-details)
+    const detailsPageEl = $('view-details').querySelector('.details-page');
+    if (detailsPageEl) {
+      detailsPageEl.classList.toggle('details-page--series', item.type === 'series');
+    }
     AppState.view = 'details';
     $('app-shell').dataset.view = 'details';
     $('view-home').hidden = true;
@@ -4872,6 +4888,8 @@
       } else if (el.classList.contains('episode-btn')) {
         const epTrack = el.closest('.details-episodes-list');
         if (epTrack) SmoothScroller.ensureVisible(epTrack, el, { axis: 'x', inline: 'center', duration: 160 });
+        const epBox = $('details-episodes');
+        if (epBox) SmoothScroller.ensureVisible($('main-content'), epBox, { axis: 'y', padTop: 95, padBottom: 36, duration: 175 });
       } else if (el.classList.contains('epg-block')) {
         SmoothScroller.ensureVisible($('epg-grid-wrapper'), el, { inline: 'center', padTop: 80, padBottom: 48, duration: 155 });
         updateEpgInspector(el._channel, el._prog);
