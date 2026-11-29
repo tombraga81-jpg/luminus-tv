@@ -124,8 +124,68 @@
     }, 2800);
   }
 
+  let backendProxyAvailable = false;
+
+  function isTizenBrewEnv() {
+    const host = (location && location.hostname) || '';
+    const pathname = (location && location.pathname) || '';
+    const port = (location && location.port) || '';
+    return Boolean(
+      window.TizenBrew ||
+      port === '8081' ||
+      /\/module\//i.test(pathname) ||
+      /cdn\.jsdelivr\.net|raw\.githubusercontent\.com|github\.io/i.test(host)
+    );
+  }
+
+  function isTizenDeviceEnv() {
+    const ua = (navigator && navigator.userAgent) || '';
+    return Boolean(
+      window.tizen ||
+      isTizenBrewEnv() ||
+      location.protocol === 'file:' ||
+      /tizen/i.test(ua)
+    );
+  }
+
   function isBrowserPreviewEnv() {
-    return !window.tizen && (location.protocol === 'http:' || location.protocol === 'https:');
+    return backendProxyAvailable;
+  }
+
+  async function detectBackendProxy() {
+    if (
+      window.tizen ||
+      isTizenBrewEnv() ||
+      (location.protocol !== 'http:' && location.protocol !== 'https:')
+    ) {
+      backendProxyAvailable = false;
+      return false;
+    }
+
+    try {
+      const resp = await new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error('timeout')), 1800);
+        fetch('/api/health', { cache: 'no-store' }).then(
+          (r) => {
+            clearTimeout(timer);
+            resolve(r);
+          },
+          (err) => {
+            clearTimeout(timer);
+            reject(err);
+          }
+        );
+      });
+      if (!resp || !resp.ok) {
+        backendProxyAvailable = false;
+        return false;
+      }
+      const data = await resp.json();
+      backendProxyAvailable = Boolean(data && data.proxy === true);
+    } catch (err) {
+      backendProxyAvailable = false;
+    }
+    return backendProxyAvailable;
   }
 
   async function smartFetch(url) {
@@ -163,7 +223,7 @@
 
   function registerTizenKeys() {
     if (window.tizen && window.tizen.tvinputdevice) {
-      if (!document.querySelector('script[data-tizen-webapis]')) {
+      if (location.protocol === 'file:' && !document.querySelector('script[data-tizen-webapis]')) {
         const s = document.createElement('script');
         s.src = '$WEBAPIS/webapis/webapis.js';
         s.defer = true;
@@ -242,11 +302,11 @@
       const hour = 3600 * 1000;
       const baseHour = Math.floor(now / hour) * hour - hour; // Começa 1h atrás
 
-      const HERO_ALPINE = '/src/assets/images/hero_alpine_cinema_1795901496175.jpg';
-      const THUMB_OCEAN = '/src/assets/images/thumb_ocean_doc_1795901496371.jpg';
-      const THUMB_SCIFI = '/src/assets/images/thumb_scifi_horizon_1795901496931.jpg';
-      const THUMB_TOKYO = '/src/assets/images/thumb_tokyo_neon_1795901497033.jpg';
-      const THUMB_SYMPHONY = '/src/assets/images/thumb_symphony_hall_1795901497457.jpg';
+      const HERO_ALPINE = './src/assets/images/hero_alpine_cinema_1795901496175.jpg';
+      const THUMB_OCEAN = './src/assets/images/thumb_ocean_doc_1795901496371.jpg';
+      const THUMB_SCIFI = './src/assets/images/thumb_scifi_horizon_1795901496931.jpg';
+      const THUMB_TOKYO = './src/assets/images/thumb_tokyo_neon_1795901497033.jpg';
+      const THUMB_SYMPHONY = './src/assets/images/thumb_symphony_hall_1795901497457.jpg';
 
       const items = [
         // Canais Ao Vivo (HLS + MPEG-DASH reais)
@@ -1222,7 +1282,7 @@
       const spinner = buffering.querySelector('.player-spinner');
       if (spinner) spinner.hidden = false;
 
-      if (isBrowserPreviewEnv() && /^(rtmp|rtsp|udp|mms):\/\//i.test(rawOriginalUrl)) {
+      if (!isTizenDeviceEnv() && /^(rtmp|rtsp|udp|mms):\/\//i.test(rawOriginalUrl)) {
         this.destroyEngines();
         this.showErrorState('Protocolo RTMP/RTSP/UDP não é reproduzível no navegador (suportado diretamente na Smart TV Samsung).');
         return;
@@ -1272,7 +1332,7 @@
           });
           return true;
         }
-        if (!triedHlsFallback && isBrowserPreviewEnv()) {
+        if (!triedHlsFallback) {
           if (/\.ts(\?|$)/i.test(rawOriginalUrl) || /[?&]output=(ts|mpegts)\b/i.test(rawOriginalUrl)) {
             const m3u8Url = rawOriginalUrl
               .replace(/\.ts(\?|$)/i, '.m3u8$1')
@@ -1388,8 +1448,8 @@
         return;
       }
 
-      // Streams MPEG-TS (.ts) ou canais ao vivo sem extensão explícita no navegador
-      if (isTsOrUnknownLive && isBrowserPreviewEnv() && window.mpegts && window.mpegts.isSupported()) {
+      // Streams MPEG-TS (.ts) ou canais ao vivo sem extensão explícita
+      if (isTsOrUnknownLive && window.mpegts && window.mpegts.isSupported()) {
         const absoluteStreamUrl = url.startsWith('/') ? new URL(url, location.origin).toString() : url;
         this.mpegtsInstance = window.mpegts.createPlayer(
           {
@@ -2533,14 +2593,275 @@
   }
 
   /* ========================================================================
-     13. Modais (Detalhes, Minhas Listas, Confirmação de Saída)
+     13. Modais (Detalhes, Minhas Listas, Teclado TV, Confirmação de Saída)
      ======================================================================== */
 
+  const TVKeyboard = {
+    isOpen: false,
+    targetInput: null,
+    value: '',
+    shift: false,
+    symbols: false,
+    showPassword: false,
+
+    shouldUse() {
+      return isTizenDeviceEnv();
+    },
+
+    getShortcuts(input) {
+      const isUrlField = input && (
+        input.type === 'url' ||
+        /url|host|epg/i.test(input.id || '')
+      );
+      if (isUrlField) {
+        return ['http://', 'https://', ':8080', '.m3u8', '.m3u', '.xml', '.com', '.net', '.tv', '/', ':'];
+      }
+      return ['http://', 'https://', '.com', '.tv', '_', '-', '.', '@', '/', ':', '?'];
+    },
+
+    getRows() {
+      if (this.symbols) {
+        return [
+          ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'],
+          ['!', '@', '#', '$', '%', '&', '*', '(', ')', '='],
+          ['?', '/', '\\', ':', ';', '-', '_', '+', '~', ','],
+          ['.', '"', "'", '[', ']', '{', '}', '<', '>', '|']
+        ];
+      }
+      const r2 = ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'];
+      const r3 = ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', '-'];
+      const r4 = ['z', 'x', 'c', 'v', 'b', 'n', 'm', '.', '_', ':'];
+      const mapCase = (arr) => arr.map((ch) => (this.shift && /^[a-z]$/.test(ch) ? ch.toUpperCase() : ch));
+      return [
+        ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'],
+        mapCase(r2),
+        mapCase(r3),
+        mapCase(r4)
+      ];
+    },
+
+    getFieldLabel(input) {
+      if (!input) return 'Digitar texto';
+      if (input.id) {
+        const labelEl = document.querySelector(`label[for="${input.id}"]`);
+        if (labelEl && labelEl.textContent) return labelEl.textContent.trim();
+      }
+      return input.getAttribute('aria-label') || input.placeholder || 'Digitar texto';
+    },
+
+    open(input) {
+      if (!input || input.type === 'file') return;
+      this.targetInput = input;
+      this.value = String(input.value || '');
+      this.shift = false;
+      this.symbols = false;
+      this.showPassword = false;
+      this.isOpen = true;
+
+      const labelEl = $('tv-kbd-label');
+      if (labelEl) labelEl.textContent = this.getFieldLabel(input);
+
+      const passBtn = $('tv-kbd-toggle-pass');
+      if (passBtn) {
+        const isPass = input.type === 'password';
+        passBtn.hidden = !isPass;
+        passBtn.textContent = 'Mostrar';
+      }
+
+      this.renderShortcuts();
+      this.renderGrid();
+      this.updateDisplay();
+
+      const overlay = $('tv-keyboard-overlay');
+      if (overlay) {
+        overlay.hidden = false;
+        const firstShortcut = overlay.querySelector('.tv-kbd-key--shortcut');
+        const firstKey = overlay.querySelector('.tv-kbd-key');
+        NavManager.focusElement(firstShortcut || firstKey);
+      }
+    },
+
+    close(commit = true) {
+      if (!this.isOpen) return;
+      const input = this.targetInput;
+      if (commit && input) {
+        this.syncToInput(true);
+      }
+      this.isOpen = false;
+      this.targetInput = null;
+
+      const overlay = $('tv-keyboard-overlay');
+      if (overlay) overlay.hidden = true;
+
+      if (input && document.contains(input) && !input.closest('[hidden]')) {
+        NavManager.focusElement(input);
+      }
+    },
+
+    syncToInput(dispatchChange = false) {
+      if (!this.targetInput) return;
+      this.targetInput.value = this.value;
+      try {
+        this.targetInput.dispatchEvent(new Event('input', { bubbles: true }));
+        if (dispatchChange) {
+          this.targetInput.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      } catch (err) {
+        // Fallback para ambientes antigos
+      }
+    },
+
+    updateDisplay() {
+      const valueEl = $('tv-kbd-value');
+      if (!valueEl) return;
+      const isPass = this.targetInput && this.targetInput.type === 'password' && !this.showPassword;
+      if (!this.value) {
+        const placeholder = this.targetInput && this.targetInput.placeholder ? this.targetInput.placeholder : '';
+        valueEl.textContent = placeholder;
+        valueEl.classList.add('is-placeholder');
+      } else {
+        valueEl.textContent = isPass ? '•'.repeat(this.value.length) : this.value;
+        valueEl.classList.remove('is-placeholder');
+      }
+      const displayBox = valueEl.parentElement;
+      if (displayBox) {
+        displayBox.scrollLeft = displayBox.scrollWidth;
+      }
+    },
+
+    insertText(text) {
+      this.value += String(text || '');
+      this.updateDisplay();
+      this.syncToInput(false);
+    },
+
+    backspace() {
+      if (!this.value.length) return;
+      this.value = this.value.slice(0, -1);
+      this.updateDisplay();
+      this.syncToInput(false);
+    },
+
+    clearAll() {
+      this.value = '';
+      this.updateDisplay();
+      this.syncToInput(false);
+    },
+
+    toggleShift() {
+      this.symbols = false;
+      this.shift = !this.shift;
+      this.renderGrid('action:shift');
+    },
+
+    toggleSymbols() {
+      this.symbols = !this.symbols;
+      this.renderGrid('action:symbols');
+    },
+
+    togglePasswordVisibility() {
+      this.showPassword = !this.showPassword;
+      const passBtn = $('tv-kbd-toggle-pass');
+      if (passBtn) {
+        passBtn.textContent = this.showPassword ? 'Ocultar' : 'Mostrar';
+      }
+      this.updateDisplay();
+    },
+
+    createKeyButton(label, extraClass, keyId, onClick) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `tv-kbd-key focusable ${extraClass || ''}`.trim();
+      btn.dataset.focusZone = 'keyboard';
+      btn.dataset.kbdId = keyId;
+      btn.textContent = label;
+      btn.addEventListener('click', onClick);
+      return btn;
+    },
+
+    renderShortcuts() {
+      const wrap = $('tv-kbd-shortcuts');
+      if (!wrap) return;
+      wrap.innerHTML = '';
+      const shortcuts = this.getShortcuts(this.targetInput);
+      shortcuts.forEach((token) => {
+        const btn = this.createKeyButton(token, 'tv-kbd-key--shortcut', `sc:${token}`, () => {
+          this.insertText(token);
+        });
+        wrap.appendChild(btn);
+      });
+    },
+
+    renderGrid(preserveFocusId) {
+      const grid = $('tv-kbd-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      const rows = this.getRows();
+      rows.forEach((chars, rowIdx) => {
+        const rowEl = document.createElement('div');
+        rowEl.className = 'tv-kbd-row';
+
+        if (rowIdx === 3 && !this.symbols) {
+          const shiftBtn = this.createKeyButton(
+            this.shift ? 'ABC' : 'abc',
+            `tv-kbd-key--fn tv-kbd-key--wide${this.shift ? ' is-active' : ''}`,
+            'action:shift',
+            () => this.toggleShift()
+          );
+          rowEl.appendChild(shiftBtn);
+        }
+
+        chars.forEach((ch) => {
+          const btn = this.createKeyButton(ch, '', `ch:${rowIdx}:${ch}`, () => {
+            this.insertText(ch);
+          });
+          rowEl.appendChild(btn);
+        });
+
+        grid.appendChild(rowEl);
+      });
+
+      // Linha final de ações
+      const actionRow = document.createElement('div');
+      actionRow.className = 'tv-kbd-row';
+
+      actionRow.appendChild(
+        this.createKeyButton(
+          this.symbols ? 'ABC' : '#+=',
+          `tv-kbd-key--fn tv-kbd-key--wide${this.symbols ? ' is-active' : ''}`,
+          'action:symbols',
+          () => this.toggleSymbols()
+        )
+      );
+      actionRow.appendChild(
+        this.createKeyButton('Espaço', 'tv-kbd-key--space', 'action:space', () => this.insertText(' '))
+      );
+      actionRow.appendChild(
+        this.createKeyButton('Apagar', 'tv-kbd-key--fn tv-kbd-key--wide', 'action:backspace', () => this.backspace())
+      );
+      actionRow.appendChild(
+        this.createKeyButton('Limpar', 'tv-kbd-key--fn tv-kbd-key--wide', 'action:clear', () => this.clearAll())
+      );
+      actionRow.appendChild(
+        this.createKeyButton('Concluir', 'tv-kbd-key--primary', 'action:done', () => this.close(true))
+      );
+
+      grid.appendChild(actionRow);
+
+      if (preserveFocusId) {
+        const target = grid.querySelector(`[data-kbd-id="${preserveFocusId}"]`);
+        if (target) NavManager.focusElement(target);
+      }
+    }
+  };
+
   function isAnyModalOpen() {
-    return !$('modal-sources').hidden || !$('modal-details').hidden || !$('modal-exit').hidden;
+    return TVKeyboard.isOpen || !$('modal-sources').hidden || !$('modal-details').hidden || !$('modal-exit').hidden;
   }
 
   function getActiveModal() {
+    if (TVKeyboard.isOpen && !$('tv-keyboard-overlay').hidden) return $('tv-keyboard-overlay');
     if (!$('modal-exit').hidden) return $('modal-exit');
     if (!$('modal-details').hidden) return $('modal-details');
     if (!$('modal-sources').hidden) return $('modal-sources');
@@ -2740,6 +3061,9 @@
   }
 
   function closeAllModals(restoreFocus = true) {
+    if (TVKeyboard.isOpen) {
+      TVKeyboard.close(true);
+    }
     $('modal-sources').hidden = true;
     $('modal-details').hidden = true;
     $('modal-exit').hidden = true;
@@ -2858,6 +3182,22 @@
 
       // Se um input estiver focado no modo edição e usuário apertar Cima/Baixo, sai do input
       if (cur.tagName === 'INPUT' && (direction === 'left' || direction === 'right') && document.activeElement === cur) {
+        return;
+      }
+
+      // Tratamento especial dentro do teclado virtual da TV para manter esquerda/direita na mesma linha
+      const curKbdRow = cur.closest('.tv-kbd-row');
+      if (curKbdRow && (direction === 'left' || direction === 'right')) {
+        const keys = Array.from(curKbdRow.querySelectorAll('.tv-kbd-key'));
+        const idx = keys.indexOf(cur);
+        if (direction === 'right' && idx < keys.length - 1) {
+          this.focusElement(keys[idx + 1]);
+          return;
+        }
+        if (direction === 'left' && idx > 0) {
+          this.focusElement(keys[idx - 1]);
+          return;
+        }
         return;
       }
 
@@ -2985,6 +3325,10 @@
       const cur = this.currentFocusEl;
       if (!cur) return;
       if (cur.tagName === 'INPUT') {
+        if (TVKeyboard.shouldUse() && cur.type !== 'file') {
+          TVKeyboard.open(cur);
+          return;
+        }
         cur.focus();
         return;
       }
@@ -3003,7 +3347,9 @@
     // Botão Voltar Tizen (10009) ou Escape
     if (code === 10009 || key === 'Escape') {
       e.preventDefault();
-      if (MediaPlayer.isOpen) {
+      if (TVKeyboard.isOpen) {
+        TVKeyboard.close(true);
+      } else if (MediaPlayer.isOpen) {
         MediaPlayer.close();
       } else if (isAnyModalOpen()) {
         closeAllModals(true);
@@ -3014,6 +3360,20 @@
         openExitModal();
       }
       return;
+    }
+
+    // Atalhos diretos de dígitos e apagar quando o teclado próprio da TV está aberto
+    if (TVKeyboard.isOpen) {
+      if (key === 'Backspace') {
+        e.preventDefault();
+        TVKeyboard.backspace();
+        return;
+      }
+      if (/^[0-9]$/.test(key)) {
+        e.preventDefault();
+        TVKeyboard.insertText(key);
+        return;
+      }
     }
 
     // Teclas dedicadas de mídia e canal do controle Samsung
@@ -3306,6 +3666,25 @@
       } catch (err) {}
     });
 
+    // Teclado Virtual Próprio para Smart TV (não interfere no preview web)
+    $('tv-kbd-done-top').addEventListener('click', () => TVKeyboard.close(true));
+    $('tv-kbd-toggle-pass').addEventListener('click', () => TVKeyboard.togglePasswordVisibility());
+
+    if (TVKeyboard.shouldUse()) {
+      document.querySelectorAll('input.focusable').forEach((input) => {
+        if (input.type === 'file') return;
+        input.setAttribute('inputmode', 'none');
+        input.addEventListener('click', (e) => {
+          e.preventDefault();
+          input.blur();
+          TVKeyboard.open(input);
+        });
+        input.addEventListener('focus', () => {
+          input.blur();
+        });
+      });
+    }
+
     // Modal de Saída
     $('btn-exit-cancel').addEventListener('click', () => closeAllModals(true));
     $('btn-exit-confirm').addEventListener('click', exitTizenApp);
@@ -3396,6 +3775,7 @@
     registerTizenKeys();
     startClock();
     bindUIEvents();
+    await detectBackendProxy();
     SourceManager.init();
     await SourceManager.loadActiveSources();
 

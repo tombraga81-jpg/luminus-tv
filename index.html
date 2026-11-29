@@ -476,6 +476,31 @@
       </div>
     </div>
 
+    <!-- Overlay: Teclado Virtual Próprio para Smart TV (Ativo automaticamente na TV) -->
+    <div id="tv-keyboard-overlay" class="tv-kbd-backdrop" role="dialog" aria-modal="true" aria-labelledby="tv-kbd-label" hidden>
+      <div class="tv-kbd-panel">
+        <div class="tv-kbd-header">
+          <div class="tv-kbd-field-info">
+            <span id="tv-kbd-label" class="tv-kbd-label">Digitar texto</span>
+            <div class="tv-kbd-display" aria-live="polite">
+              <span id="tv-kbd-value" class="tv-kbd-value"></span><span class="tv-kbd-caret" aria-hidden="true"></span>
+            </div>
+          </div>
+          <div class="tv-kbd-header-actions">
+            <button type="button" id="tv-kbd-toggle-pass" class="btn btn--glass btn--sm focusable" data-focus-zone="keyboard" hidden>
+              Mostrar
+            </button>
+            <button type="button" id="tv-kbd-done-top" class="btn btn--primary btn--sm focusable" data-focus-zone="keyboard">
+              Concluir
+            </button>
+          </div>
+        </div>
+
+        <div id="tv-kbd-shortcuts" class="tv-kbd-row tv-kbd-row--shortcuts" aria-label="Atalhos rápidos"></div>
+        <div id="tv-kbd-grid" class="tv-kbd-grid" aria-label="Teclado virtual"></div>
+      </div>
+    </div>
+
     <!-- Notificação Toast Sutil para Troca de Canal / Feedback -->
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
   </div>

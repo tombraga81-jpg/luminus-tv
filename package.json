@@ -1,8 +1,33 @@
 {
-  "name": "react-example",
+  "name": "luminus-tv",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.1.0",
+  "description": "LuminUs TV — Player de mídia e IPTV 10-foot UI para Samsung Tizen Smart TV.",
   "type": "module",
+  "packageType": "app",
+  "appName": "LuminUs TV",
+  "appPath": "index.html",
+  "keys": [
+    "MediaPlay",
+    "MediaPause",
+    "MediaPlayPause",
+    "MediaStop",
+    "MediaFastForward",
+    "MediaRewind",
+    "ChannelUp",
+    "ChannelDown",
+    "ColorF0Red",
+    "ColorF1Green",
+    "ColorF2Yellow",
+    "ColorF3Blue"
+  ],
+  "files": [
+    "index.html",
+    "style.css",
+    "app.js",
+    "config.xml",
+    "src/assets"
+  ],
   "scripts": {
     "dev": "tsx server.ts",
     "build": "vite build",

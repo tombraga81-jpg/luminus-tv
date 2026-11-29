@@ -152,6 +152,10 @@ async function startServer() {
   const app = express();
   app.disable('x-powered-by');
 
+  app.get('/api/health', (_req: Request, res: Response) => {
+    res.json({ ok: true, proxy: true });
+  });
+
   // Proxy seguro para APIs Xtream Codes, playlists M3U e guias XMLTV (apenas no preview web)
   app.get('/api/proxy', async (req: Request, res: Response) => {
     const rawUrl = typeof req.query.url === 'string' ? req.query.url.trim() : '';
