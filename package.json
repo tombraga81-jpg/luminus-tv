@@ -1,7 +1,7 @@
 {
   "name": "luminus-tv",
   "private": true,
-  "version": "1.4.1",
+  "version": "1.9.0",
   "description": "LuminUs TV — Player de mídia e IPTV 10-foot UI para Samsung Tizen Smart TV.",
   "type": "module",
   "packageType": "app",
@@ -24,7 +24,7 @@
   "files": [
     "index.html",
     "style.css",
-    "app.js",
+    "js",
     "config.xml",
     "src/assets"
   ],

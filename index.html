@@ -12,21 +12,26 @@
   <meta id="meta-theme-color" name="theme-color" content="#000000" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000000'/%3E%3Cpath d='M24 20l22 12-22 12V20z' fill='%23FFFFFF'/%3E%3C/svg%3E" />
 
-  <!-- Tipografia fallback limpa caso fontes nativas SamsungOne / Samsung Sharp Sans não estejam no dispositivo -->
+  <!-- Tipografia fallback assíncrona (não bloqueia o carregamento inicial; SamsungOne nativa entra imediatamente na TV) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" /></noscript>
 
   <!-- Folha de estilo principal -->
   <link rel="stylesheet" href="./style.css" />
 
-  <!-- Motores de reprodução HLS, MPEG-DASH e MPEG-TS (carregados sob demanda com fallback nativo) -->
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/dashjs@4.7.4/dist/dash.all.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.js" defer></script>
-
-  <!-- Lógica Principal da Aplicação -->
-  <script src="./app.js" defer></script>
+  <!-- Lógica Modular da Aplicação (motores HLS/DASH/TS carregados sob demanda para abertura instantânea) -->
+  <script src="./js/core.js" defer></script>
+  <script src="./js/storage.js" defer></script>
+  <script src="./js/cache.js" defer></script>
+  <script src="./js/catalog-data.js" defer></script>
+  <script src="./js/sources.js" defer></script>
+  <script src="./js/player.js" defer></script>
+  <script src="./js/views.js" defer></script>
+  <script src="./js/modals.js" defer></script>
+  <script src="./js/navigation.js" defer></script>
+  <script src="./js/main.js" defer></script>
 </head>
 <body>
   <div id="app-shell" class="app-shell" data-view="home">
@@ -52,6 +57,9 @@
           </button>
           <button type="button" id="btn-open-sources" class="nav-action focusable" data-nav="sources" data-focus-zone="topnav">
             Minhas Listas
+          </button>
+          <button type="button" id="btn-open-settings" class="nav-action focusable" data-focus-zone="topnav">
+            Ajustes
           </button>
           <time id="tv-clock" class="tv-clock" aria-live="off">--:--</time>
         </div>
@@ -386,6 +394,9 @@
                 <p id="sources-active-summary" class="sources-active-summary"></p>
               </div>
               <div class="sources-saved__head-actions">
+                <button type="button" id="btn-reload-all-sources" class="btn btn--glass btn--sm focusable" data-focus-zone="modal" hidden>
+                  Atualizar Todas
+                </button>
                 <button type="button" id="btn-toggle-all-sources" class="btn btn--glass btn--sm focusable" data-focus-zone="modal" hidden>
                   Ativar Todas
                 </button>
@@ -482,6 +493,171 @@
 
             <p id="sources-feedback" class="sources-feedback" role="status" aria-live="polite"></p>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Configurações do Aplicativo -->
+    <div id="modal-settings" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-settings-title" hidden>
+      <div class="modal-panel modal-panel--settings">
+        <div class="modal-header">
+          <div>
+            <h2 id="modal-settings-title" class="modal-title">Configurações</h2>
+            <p class="modal-subtitle">Personalize reprodução, legendas, controle parental e atualização das listas.</p>
+          </div>
+          <button type="button" id="btn-close-settings" class="btn btn--glass btn--icon focusable" data-focus-zone="modal" aria-label="Fechar configurações">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div id="settings-list" class="settings-list">
+          <div class="settings-row">
+            <div class="settings-row__info">
+              <p class="settings-row__title">Continuar de onde parou</p>
+              <p class="settings-row__desc">Salva automaticamente o minuto exato em filmes e episódios.</p>
+            </div>
+            <div class="settings-row__controls">
+              <button type="button" id="set-resume-toggle" class="btn btn--glass btn--sm focusable" data-focus-zone="modal">Ativado</button>
+            </div>
+          </div>
+
+          <div class="settings-row">
+            <div class="settings-row__info">
+              <p class="settings-row__title">Próximo episódio automático</p>
+              <p class="settings-row__desc">Exibe contagem regressiva ao fim de cada episódio para avançar sozinho.</p>
+            </div>
+            <div class="settings-row__controls">
+              <button type="button" id="set-autonext-toggle" class="btn btn--glass btn--sm focusable" data-focus-zone="modal">Ativado</button>
+            </div>
+          </div>
+
+          <div class="settings-row">
+            <div class="settings-row__info">
+              <p class="settings-row__title">Efeitos visuais de foco (Escala &amp; Brilho)</p>
+              <p class="settings-row__desc">Amplia e ilumina suavemente o card selecionado (otimizado para GPU da TV).</p>
+            </div>
+            <div class="settings-row__controls">
+              <button type="button" id="set-focus-fx-toggle" class="btn btn--glass btn--sm focusable" data-focus-zone="modal">Ativado</button>
+            </div>
+          </div>
+
+          <div class="settings-row">
+            <div class="settings-row__info">
+              <p class="settings-row__title">Tempo dos controles do player</p>
+              <p class="settings-row__desc">Quanto tempo os botões permanecem visíveis antes de ocultar.</p>
+            </div>
+            <div class="settings-row__controls">
+              <button type="button" class="btn btn--glass btn--sm focusable js-set-osd" data-osd-ms="3000" data-focus-zone="modal">3s</button>
+              <button type="button" class="btn btn--glass btn--sm focusable js-set-osd" data-osd-ms="5000" data-focus-zone="modal">5s</button>
+              <button type="button" class="btn btn--glass btn--sm focusable js-set-osd" data-osd-ms="8000" data-focus-zone="modal">8s</button>
+              <button type="button" class="btn btn--glass btn--sm focusable js-set-osd" data-osd-ms="12000" data-focus-zone="modal">12s</button>
+            </div>
+          </div>
+
+          <div class="settings-row">
+            <div class="settings-row__info">
+              <p class="settings-row__title">Proporção padrão da tela</p>
+              <p class="settings-row__desc">Ajuste inicial do vídeo (também pode ser trocado dentro do player).</p>
+            </div>
+            <div class="settings-row__controls">
+              <button type="button" class="btn btn--glass btn--sm focusable js-set-fit" data-fit="contain" data-focus-zone="modal">Ajustar</button>
+              <button type="button" class="btn btn--glass btn--sm focusable js-set-fit" data-fit="cover" data-focus-zone="modal">Preencher</button>
+              <button type="button" class="btn btn--glass btn--sm focusable js-set-fit" data-fit="fill" data-focus-zone="modal">Esticar</button>
+            </div>
+          </div>
+
+          <div class="settings-row">
+            <div class="settings-row__info">
+              <p class="settings-row__title">Tamanho das legendas</p>
+              <p class="settings-row__desc">Define o tamanho da fonte exibida nas legendas do player.</p>
+            </div>
+            <div class="settings-row__controls">
+              <button type="button" class="btn btn--glass btn--sm focusable js-set-subsize" data-sub-size="small" data-focus-zone="modal">Pequena</button>
+              <button type="button" class="btn btn--glass btn--sm focusable js-set-subsize" data-sub-size="medium" data-focus-zone="modal">Média</button>
+              <button type="button" class="btn btn--glass btn--sm focusable js-set-subsize" data-sub-size="large" data-focus-zone="modal">Grande</button>
+            </div>
+          </div>
+
+          <div class="settings-row">
+            <div class="settings-row__info">
+              <p class="settings-row__title">Controle Parental (PIN)</p>
+              <p id="settings-parental-status" class="settings-row__desc">Desativado — proteja categorias escolhidas com senha de 4 dígitos.</p>
+            </div>
+            <div class="settings-row__controls">
+              <button type="button" id="btn-parental-pin" class="btn btn--glass btn--sm focusable" data-focus-zone="modal">Ativar PIN</button>
+              <button type="button" id="btn-parental-cats" class="btn btn--glass btn--sm focusable" data-focus-zone="modal" hidden>Categorias</button>
+              <button type="button" id="btn-parental-lock-now" class="btn btn--glass btn--sm focusable" data-focus-zone="modal" hidden>Bloquear Agora</button>
+              <button type="button" id="btn-parental-disable" class="btn btn--glass btn--sm focusable" data-focus-zone="modal" hidden>Desativar</button>
+            </div>
+          </div>
+
+          <div class="settings-row">
+            <div class="settings-row__info">
+              <p class="settings-row__title">Listas, Cache &amp; Histórico</p>
+              <p id="settings-cache-desc" class="settings-row__desc">Cache local acelera a abertura do app. Atualize as listas ou limpe dados salvos.</p>
+            </div>
+            <div class="settings-row__controls">
+              <button type="button" id="btn-settings-reload-all" class="btn btn--primary btn--sm focusable" data-focus-zone="modal">Atualizar Listas</button>
+              <button type="button" id="btn-settings-clear-cache" class="btn btn--glass btn--sm focusable" data-focus-zone="modal">Limpar Cache</button>
+              <button type="button" id="btn-settings-clear-progress" class="btn btn--glass btn--sm focusable" data-focus-zone="modal">Limpar Progresso</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Categorias do Controle Parental -->
+    <div id="modal-parental-cats" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-parental-cats-title" hidden>
+      <div class="modal-panel modal-panel--organize">
+        <div class="modal-header">
+          <div>
+            <h2 id="modal-parental-cats-title" class="modal-title">Categorias Protegidas por PIN</h2>
+            <p class="modal-subtitle">Escolha quais grupos exigem senha para serem abertos na TV.</p>
+          </div>
+          <button type="button" id="btn-close-parental-cats" class="btn btn--glass btn--icon focusable" data-focus-zone="modal" aria-label="Fechar categorias protegidas">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="organize-toolbar">
+          <button type="button" id="btn-parental-auto-adult" class="btn btn--glass btn--sm focusable" data-focus-zone="modal">Bloquear Adultos (+18)</button>
+          <button type="button" id="btn-parental-unlock-all" class="btn btn--glass btn--sm focusable" data-focus-zone="modal">Desbloquear Todas</button>
+          <button type="button" id="btn-parental-cats-done" class="btn btn--primary btn--sm focusable" data-focus-zone="modal">Concluir</button>
+        </div>
+
+        <div id="parental-cats-list" class="organize-cats-list"></div>
+      </div>
+    </div>
+
+    <!-- Modal: Entrada de PIN de 4 Dígitos (Controle Parental) -->
+    <div id="modal-pin" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pin-modal-title" hidden>
+      <div class="modal-panel modal-panel--pin">
+        <h2 id="pin-modal-title" class="modal-title">Digite o PIN</h2>
+        <p id="pin-modal-subtitle" class="modal-subtitle">Informe a senha de 4 dígitos para continuar.</p>
+        <div id="pin-dots" class="pin-dots" aria-live="polite">
+          <span class="pin-dot"></span>
+          <span class="pin-dot"></span>
+          <span class="pin-dot"></span>
+          <span class="pin-dot"></span>
+        </div>
+        <p id="pin-error-text" class="pin-error-text" role="alert"></p>
+        <div id="pin-keypad" class="pin-keypad">
+          <button type="button" class="pin-key focusable" data-pin-digit="1" data-focus-zone="modal">1</button>
+          <button type="button" class="pin-key focusable" data-pin-digit="2" data-focus-zone="modal">2</button>
+          <button type="button" class="pin-key focusable" data-pin-digit="3" data-focus-zone="modal">3</button>
+          <button type="button" class="pin-key focusable" data-pin-digit="4" data-focus-zone="modal">4</button>
+          <button type="button" class="pin-key focusable" data-pin-digit="5" data-focus-zone="modal">5</button>
+          <button type="button" class="pin-key focusable" data-pin-digit="6" data-focus-zone="modal">6</button>
+          <button type="button" class="pin-key focusable" data-pin-digit="7" data-focus-zone="modal">7</button>
+          <button type="button" class="pin-key focusable" data-pin-digit="8" data-focus-zone="modal">8</button>
+          <button type="button" class="pin-key focusable" data-pin-digit="9" data-focus-zone="modal">9</button>
+          <button type="button" id="btn-pin-cancel" class="pin-key pin-key--fn focusable" data-focus-zone="modal">Cancelar</button>
+          <button type="button" class="pin-key focusable" data-pin-digit="0" data-focus-zone="modal">0</button>
+          <button type="button" id="btn-pin-back" class="pin-key pin-key--fn focusable" data-focus-zone="modal">Apagar</button>
         </div>
       </div>
     </div>
@@ -618,6 +794,18 @@
               <span>Próximo Canal</span>
             </button>
 
+            <button type="button" id="player-channels-btn" class="btn btn--glass focusable" data-focus-zone="player" hidden>
+              <span>Canais</span>
+            </button>
+
+            <button type="button" id="player-tracks-btn" class="btn btn--glass focusable" data-focus-zone="player" aria-label="Áudio e Legendas">
+              <span>Áudio / Legendas</span>
+            </button>
+
+            <button type="button" id="player-aspect-btn" class="btn btn--glass focusable" data-focus-zone="player" aria-label="Proporção da tela">
+              <span id="player-aspect-label">Tela: Ajustar</span>
+            </button>
+
             <button type="button" id="player-fav-btn" class="btn btn--glass focusable" data-focus-zone="player" aria-label="Favoritar item atual">
               <span id="player-fav-label">☆ Favoritar</span>
             </button>
@@ -628,6 +816,77 @@
           </div>
         </div>
       </div>
+
+      <!-- HUD Numérico de Troca Rápida de Canal (Teclas 0–9 no controle) -->
+      <div id="player-num-osd" class="player-num-osd" aria-live="polite" hidden>
+        <span class="player-num-osd__kicker">Sintonizar Canal</span>
+        <span id="player-num-digits" class="player-num-osd__digits tabular-nums">0</span>
+        <span id="player-num-preview" class="player-num-osd__preview"></span>
+      </div>
+
+      <!-- Aviso de Próximo Episódio Automático -->
+      <div id="player-next-overlay" class="player-next-card" role="dialog" aria-label="Próximo episódio" hidden>
+        <span class="player-next-card__kicker">Próximo Episódio</span>
+        <p id="player-next-title" class="player-next-card__title"></p>
+        <div class="player-next-card__actions">
+          <button type="button" id="player-next-play-btn" class="btn btn--primary btn--sm focusable" data-focus-zone="player-next">
+            <span id="player-next-play-label">Assistir Agora (10s)</span>
+          </button>
+          <button type="button" id="player-next-cancel-btn" class="btn btn--glass btn--sm focusable" data-focus-zone="player-next">
+            Cancelar
+          </button>
+        </div>
+      </div>
+
+      <!-- Gaveta Lateral Esquerda: Mini-Lista de Canais Ao Vivo -->
+      <aside id="player-channels-drawer" class="player-drawer player-drawer--left" aria-label="Mini-lista de canais" hidden>
+        <div class="player-drawer__head">
+          <div class="player-drawer__head-info">
+            <h3 id="player-channels-title" class="player-drawer__title">Canais</h3>
+            <p id="player-channels-sub" class="player-drawer__sub"></p>
+          </div>
+          <div class="player-drawer__head-actions">
+            <button type="button" id="btn-player-ch-scope" class="btn btn--glass btn--xs focusable" data-focus-zone="player-drawer">
+              Todos
+            </button>
+            <button type="button" id="btn-close-player-channels" class="btn btn--glass btn--xs focusable" data-focus-zone="player-drawer">
+              Fechar
+            </button>
+          </div>
+        </div>
+        <div id="player-channels-list" class="player-drawer__list"></div>
+      </aside>
+
+      <!-- Gaveta Lateral Direita: Áudio, Legendas e Tamanho -->
+      <aside id="player-tracks-drawer" class="player-drawer player-drawer--right" aria-label="Áudio e Legendas" hidden>
+        <div class="player-drawer__head">
+          <div class="player-drawer__head-info">
+            <h3 class="player-drawer__title">Áudio &amp; Legendas</h3>
+            <p class="player-drawer__sub">Selecione faixas disponíveis neste vídeo.</p>
+          </div>
+          <button type="button" id="btn-close-player-tracks" class="btn btn--glass btn--xs focusable" data-focus-zone="player-drawer">
+            Fechar
+          </button>
+        </div>
+        <div id="player-tracks-body" class="player-drawer__list">
+          <div class="player-tracks-section">
+            <p class="player-tracks-section__title">Faixas de Áudio</p>
+            <div id="player-audio-list" class="player-tracks-options"></div>
+          </div>
+          <div class="player-tracks-section">
+            <p class="player-tracks-section__title">Legendas</p>
+            <div id="player-subtitle-list" class="player-tracks-options"></div>
+          </div>
+          <div class="player-tracks-section">
+            <p class="player-tracks-section__title">Tamanho da Legenda</p>
+            <div class="player-subsize-row">
+              <button type="button" class="btn btn--glass btn--xs focusable js-player-subsize" data-sub-size="small" data-focus-zone="player-drawer">Pequena</button>
+              <button type="button" class="btn btn--glass btn--xs focusable js-player-subsize" data-sub-size="medium" data-focus-zone="player-drawer">Média</button>
+              <button type="button" class="btn btn--glass btn--xs focusable js-player-subsize" data-sub-size="large" data-focus-zone="player-drawer">Grande</button>
+            </div>
+          </div>
+        </div>
+      </aside>
     </div>
 
     <!-- Overlay: Teclado Virtual Próprio para Smart TV (Ativo automaticamente na TV) -->

@@ -28,7 +28,12 @@ export default defineConfig(() => {
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
-          for (const extraFile of ['app.js', 'config.xml']) {
+          const srcJs = path.resolve(rootDir, 'js');
+          const distJs = path.resolve(distDir, 'js');
+          if (fs.existsSync(distDir) && fs.existsSync(srcJs)) {
+            fs.cpSync(srcJs, distJs, {recursive: true, force: true});
+          }
+          for (const extraFile of ['config.xml']) {
             const srcFile = path.resolve(rootDir, extraFile);
             const destFile = path.resolve(distDir, extraFile);
             if (fs.existsSync(distDir) && fs.existsSync(srcFile)) {

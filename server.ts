@@ -312,7 +312,7 @@ async function startServer() {
     res.status(204).end();
   });
 
-  // Evita cache obsoleto de app.js / style.css / index.html durante testes no navegador móvel
+  // Evita cache obsoleto de js/*.js / style.css / index.html durante testes no navegador móvel
   app.use((req: Request, res: Response, next) => {
     if (req.path === '/' || req.path.endsWith('.html') || req.path.endsWith('.js') || req.path.endsWith('.css')) {
       res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
