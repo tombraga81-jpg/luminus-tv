@@ -184,14 +184,11 @@ async function startServer() {
         rawContentType.includes('octet-stream')
           ? response.headers.get('content-type') || 'text/plain; charset=utf-8'
           : 'text/plain; charset=utf-8';
-      const contentEncoding = response.headers.get('content-encoding');
       res.setHeader('Content-Type', safeContentType);
       res.setHeader('X-Content-Type-Options', 'nosniff');
       res.setHeader('Cache-Control', 'no-store');
-      if (contentEncoding) {
-        res.setHeader('Content-Encoding', contentEncoding);
-      }
 
+      // Node fetch() já descomprime gzip/br/deflate em arrayBuffer(); não reenviar Content-Encoding
       const buffer = Buffer.from(await response.arrayBuffer());
       clearConnectTimer();
       if (buffer.byteLength > MAX_PROXY_BYTES) {
@@ -222,7 +219,9 @@ async function startServer() {
     });
 
     try {
-      const forwardHeaders: Record<string, string> = {};
+      const forwardHeaders: Record<string, string> = {
+        'Accept-Encoding': 'identity'
+      };
       if (typeof req.headers.range === 'string') {
         forwardHeaders.Range = req.headers.range;
       }

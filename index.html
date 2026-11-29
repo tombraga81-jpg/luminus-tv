@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -9,13 +9,13 @@
   <meta property="og:description" content="Aplicativo Web 10-foot UI estilo Apple TV+ para Samsung Tizen TV com suporte a listas M3U/M3U8, Xtream Codes API, guia de programação EPG (XMLTV) e player universal." />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="theme-color" content="#0A0A0C" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A0A0C'/%3E%3Cpath d='M24 20l22 12-22 12V20z' fill='%23FFFFFF'/%3E%3C/svg%3E" />
+  <meta id="meta-theme-color" name="theme-color" content="#000000" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000000'/%3E%3Cpath d='M24 20l22 12-22 12V20z' fill='%23FFFFFF'/%3E%3C/svg%3E" />
 
   <!-- Tipografia fallback limpa caso fontes nativas SamsungOne / Samsung Sharp Sans não estejam no dispositivo -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <!-- Folha de estilo principal -->
   <link rel="stylesheet" href="./style.css" />
@@ -30,7 +30,7 @@
 </head>
 <body>
   <div id="app-shell" class="app-shell" data-view="home">
-    <!-- Barra de Navegação Superior Minimalista (Glassmorphism tvOS) -->
+    <!-- Barra de Navegação Superior Minimalista -->
     <header id="top-nav" class="top-nav" role="banner">
       <div class="top-nav__inner">
         <div class="top-nav__brand">
@@ -47,6 +47,9 @@
         </nav>
 
         <div class="top-nav__actions">
+          <button type="button" id="btn-open-themes" class="nav-action focusable" data-focus-zone="topnav">
+            Temas
+          </button>
           <button type="button" id="btn-open-sources" class="nav-action focusable" data-nav="sources" data-focus-zone="topnav">
             Minhas Listas
           </button>
@@ -61,7 +64,7 @@
       <section id="view-home" class="view view--active" aria-label="Início">
         <div id="hero-banner" class="hero">
           <div class="hero__card">
-            <div class="hero__main">
+            <div id="hero-main" class="hero__main">
               <div class="hero__content">
                 <div class="hero__badges">
                   <span id="hero-kicker" class="hero__kicker">Sugestão para Assistir</span>
@@ -86,11 +89,17 @@
                     </svg>
                     <span>Detalhes</span>
                   </button>
+                  <button type="button" id="hero-fav-btn" class="btn btn--glass focusable" data-focus-zone="hero">
+                    <svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                    </svg>
+                    <span id="hero-fav-label">Favoritar</span>
+                  </button>
                 </div>
               </div>
 
               <div id="hero-poster-wrap" class="hero__poster-wrap">
-                <img id="hero-poster" class="hero__poster" src="" alt="" referrerpolicy="no-referrer" hidden />
+                <img id="hero-poster" class="hero__poster" alt="" referrerpolicy="no-referrer" hidden />
                 <div id="hero-poster-fallback" class="hero__poster-fallback" hidden>
                   <span id="hero-poster-initials">TV</span>
                 </div>
@@ -110,19 +119,33 @@
         <div id="home-carousels" class="carousels-container"></div>
       </section>
 
-      <!-- Tela: Catálogo Filtrado (Ao Vivo, Filmes ou Séries) -->
-      <section id="view-catalog" class="view" aria-label="Catálogo" hidden>
-        <div class="section-header">
-          <div>
+      <!-- Tela: Catálogo Filtrado (Ao Vivo com barra lateral esquerda, Filmes e Séries com card IMDb alongado) -->
+      <section id="view-catalog" class="view view--catalog" aria-label="Catálogo" hidden>
+        <div class="section-header section-header--compact">
+          <div class="section-header__left">
             <h2 id="catalog-title" class="section-header__title">Ao Vivo</h2>
             <p id="catalog-subtitle" class="section-header__subtitle"></p>
           </div>
+          <p id="catalog-hint" class="section-header__hint"></p>
         </div>
 
+        <!-- Faixa superior de categorias (usada apenas em Filmes e Séries) -->
         <div id="catalog-categories" class="filter-strip" role="tablist" aria-label="Categorias"></div>
 
         <div id="catalog-workspace" class="catalog-workspace">
-          <div class="catalog-main-col">
+          <!-- Barra lateral esquerda de grupos de canais (exclusiva para TV Ao Vivo) -->
+          <aside id="live-groups-sidebar" class="live-groups-sidebar" aria-label="Grupos de canais de TV" hidden>
+            <div class="live-groups-sidebar__header">
+              <span class="live-groups-sidebar__title">Grupos</span>
+              <button type="button" id="btn-organize-live-cats" class="btn btn--glass btn--xs focusable" data-focus-zone="live-groups">
+                Organizar
+              </button>
+            </div>
+            <div id="live-groups-list" class="live-groups-list" role="tablist" aria-label="Grupos de TV ao vivo"></div>
+          </aside>
+
+          <!-- Grade Principal de Canais / Filmes / Séries -->
+          <div id="catalog-main-col" class="catalog-main-col">
             <div id="catalog-grid" class="media-grid"></div>
             <div id="catalog-more-wrap" class="catalog-more-wrap" hidden>
               <button type="button" id="btn-catalog-more" class="btn btn--glass focusable" data-focus-zone="catalog">
@@ -131,18 +154,19 @@
             </div>
           </div>
 
-          <!-- Painel Lateral de Prévia (Filmes e Séries: Poster, IMDb e Sinopse) -->
+          <!-- Painel Lateral Direito de Prévia Alongado até o fim da tela (Filmes e Séries: Poster, IMDb e Sinopse) -->
           <aside id="catalog-inspector" class="catalog-inspector" aria-label="Detalhes do item selecionado" hidden>
             <div class="catalog-inspector__card">
               <div class="catalog-inspector__top">
                 <div id="inspector-poster-wrap" class="catalog-inspector__poster-wrap">
-                  <img id="inspector-poster" class="catalog-inspector__poster" src="" alt="" referrerpolicy="no-referrer" hidden />
+                  <img id="inspector-poster" class="catalog-inspector__poster" alt="" referrerpolicy="no-referrer" hidden />
                   <div id="inspector-poster-fallback" class="catalog-inspector__poster-fallback">TV</div>
                 </div>
                 <div class="catalog-inspector__head">
                   <div class="catalog-inspector__badges">
                     <span id="inspector-imdb" class="imdb-badge">★ IMDb —</span>
                     <span id="inspector-year" class="inspector-tag" hidden></span>
+                    <span id="inspector-fav-badge" class="fav-tag" hidden>★ Favorito</span>
                   </div>
                   <p id="inspector-meta" class="catalog-inspector__meta"></p>
                   <h3 id="inspector-title" class="catalog-inspector__title">Selecione um título</h3>
@@ -151,6 +175,9 @@
               <div class="catalog-inspector__body">
                 <span class="catalog-inspector__label">Sinopse</span>
                 <p id="inspector-desc" class="catalog-inspector__desc">Passe o controle sobre um filme ou série para ver a nota IMDb e a sinopse completa.</p>
+              </div>
+              <div class="catalog-inspector__footer">
+                <span id="inspector-extra" class="catalog-inspector__extra">OK: Ver detalhes e assistir · Amarelo: Favoritar</span>
               </div>
             </div>
           </aside>
@@ -186,7 +213,7 @@
       <section id="view-search" class="view" aria-label="Buscar" hidden>
         <div class="search-header">
           <h2 class="section-header__title">Buscar</h2>
-          <p class="section-header__subtitle">Pesquise por canais, filmes, séries ou programas no guia EPG em tempo real.</p>
+          <p class="section-header__subtitle">Digite o nome de um canal, filme, série ou programa para exibir os resultados.</p>
 
           <div class="search-bar-wrap">
             <svg class="search-bar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -209,6 +236,7 @@
 
           <div id="search-filters" class="filter-strip" role="tablist" aria-label="Filtrar busca">
             <button type="button" class="filter-tab focusable is-active" data-search-filter="all" data-focus-zone="search">Tudo</button>
+            <button type="button" class="filter-tab focusable" data-search-filter="favorites" data-focus-zone="search">★ Favoritos</button>
             <button type="button" class="filter-tab focusable" data-search-filter="live" data-focus-zone="search">Ao Vivo</button>
             <button type="button" class="filter-tab focusable" data-search-filter="movie" data-focus-zone="search">Filmes</button>
             <button type="button" class="filter-tab focusable" data-search-filter="series" data-focus-zone="search">Séries</button>
@@ -219,7 +247,120 @@
         <p id="search-count" class="search-count"></p>
         <div id="search-results" class="media-grid"></div>
       </section>
+
+      <!-- Tela: Janela Dedicada de Detalhes (Filme / Série / Canal) -->
+      <section id="view-details" class="view view--details" aria-label="Detalhes do Título" hidden>
+        <div class="details-page">
+          <div class="details-page__backdrop">
+            <img id="details-image" class="details-page__backdrop-img" alt="" referrerpolicy="no-referrer" hidden />
+            <div class="details-page__scrim"></div>
+          </div>
+
+          <div class="details-page__inner">
+            <div class="details-page__topbar">
+              <button type="button" id="btn-details-back-top" class="btn btn--glass btn--sm focusable" data-focus-zone="details">
+                <svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M15 18l-6-6 6-6" />
+                </svg>
+                <span>Voltar</span>
+              </button>
+              <span id="details-origin-label" class="details-page__origin">Detalhes do Título</span>
+            </div>
+
+            <div class="details-page__hero">
+              <div id="details-poster-wrap" class="details-poster-wrap" hidden>
+                <img id="details-poster" class="details-poster" alt="" referrerpolicy="no-referrer" />
+              </div>
+
+              <div class="details-header__info">
+                <div class="details-meta-row">
+                  <span id="details-imdb" class="imdb-badge" hidden></span>
+                  <p id="details-meta" class="hero__meta"></p>
+                </div>
+                <h1 id="details-title" class="details-title"></h1>
+                <p id="details-desc" class="details-desc"></p>
+
+                <div id="details-epg-box" class="details-epg-box" hidden>
+                  <div class="details-epg-row">
+                    <span class="details-epg-label">Agora</span>
+                    <span id="details-epg-now" class="details-epg-value"></span>
+                  </div>
+                  <div class="details-epg-row">
+                    <span class="details-epg-label">A seguir</span>
+                    <span id="details-epg-next" class="details-epg-value"></span>
+                  </div>
+                </div>
+
+                <div class="details-actions">
+                  <button type="button" id="btn-details-play" class="btn btn--primary focusable" data-focus-zone="details">
+                    <svg class="btn__icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M8 5.14v14l11-7-11-7z" />
+                    </svg>
+                    <span>Assistir Agora</span>
+                  </button>
+                  <button type="button" id="btn-details-fav" class="btn btn--glass focusable" data-focus-zone="details">
+                    <svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                    </svg>
+                    <span id="btn-details-fav-label">Favoritar</span>
+                  </button>
+                  <button type="button" id="btn-details-back" class="btn btn--glass focusable" data-focus-zone="details">
+                    Voltar
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div id="details-episodes" class="details-episodes details-episodes--page" hidden></div>
+          </div>
+        </div>
+      </section>
     </main>
+
+    <!-- Modal: Seletor de Temas -->
+    <div id="modal-themes" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-themes-title" hidden>
+      <div class="modal-panel modal-panel--themes">
+        <div class="modal-header">
+          <div>
+            <h2 id="modal-themes-title" class="modal-title">Temas &amp; Aparência</h2>
+            <p class="modal-subtitle">Escolha o tema visual do LuminUs TV. Sua escolha é salva automaticamente na TV.</p>
+          </div>
+          <button type="button" id="btn-close-themes" class="btn btn--glass btn--icon focusable" data-focus-zone="modal" aria-label="Fechar temas">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div id="themes-grid" class="themes-grid"></div>
+      </div>
+    </div>
+
+    <!-- Modal: Organizar Categorias de TV Ao Vivo -->
+    <div id="modal-organize-cats" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-organize-title" hidden>
+      <div class="modal-panel modal-panel--organize">
+        <div class="modal-header">
+          <div>
+            <h2 id="modal-organize-title" class="modal-title">Organizar Categorias de TV</h2>
+            <p class="modal-subtitle">Reordene ou oculte grupos de canais ao vivo. As alterações são salvas automaticamente.</p>
+          </div>
+          <button type="button" id="btn-close-organize" class="btn btn--glass btn--icon focusable" data-focus-zone="modal" aria-label="Fechar organizador">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="organize-toolbar">
+          <button type="button" id="btn-cats-sort-az" class="btn btn--glass btn--sm focusable" data-focus-zone="modal">Ordenar A–Z</button>
+          <button type="button" id="btn-cats-show-all" class="btn btn--glass btn--sm focusable" data-focus-zone="modal">Mostrar Todas</button>
+          <button type="button" id="btn-cats-reset" class="btn btn--glass btn--sm focusable" data-focus-zone="modal">Restaurar Padrão</button>
+          <button type="button" id="btn-cats-done" class="btn btn--primary btn--sm focusable" data-focus-zone="modal">Concluir</button>
+        </div>
+
+        <div id="organize-cats-list" class="organize-cats-list"></div>
+      </div>
+    </div>
 
     <!-- Modal: Minhas Listas (Gerenciamento M3U, Arquivo Local e Xtream Codes) -->
     <div id="modal-sources" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-sources-title" hidden>
@@ -345,62 +486,6 @@
       </div>
     </div>
 
-    <!-- Modal: Detalhes do Canal / Filme / Série -->
-    <div id="modal-details" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="details-title" hidden>
-      <div class="modal-panel modal-panel--details">
-        <div class="details-hero">
-          <img id="details-image" class="details-hero__img" src="" alt="" referrerpolicy="no-referrer" />
-          <div class="details-hero__scrim"></div>
-          <button type="button" id="btn-close-details" class="btn btn--glass btn--icon details-close focusable" data-focus-zone="modal" aria-label="Fechar detalhes">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <path d="M18 6L6 18M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-
-        <div class="details-body">
-          <div class="details-header">
-            <div id="details-poster-wrap" class="details-poster-wrap" hidden>
-              <img id="details-poster" class="details-poster" src="" alt="" referrerpolicy="no-referrer" />
-            </div>
-            <div class="details-header__info">
-              <div class="details-meta-row">
-                <span id="details-imdb" class="imdb-badge" hidden></span>
-                <p id="details-meta" class="hero__meta"></p>
-              </div>
-              <h2 id="details-title" class="details-title"></h2>
-              <p id="details-desc" class="details-desc"></p>
-            </div>
-          </div>
-
-          <div id="details-epg-box" class="details-epg-box" hidden>
-            <div class="details-epg-row">
-              <span class="details-epg-label">Agora</span>
-              <span id="details-epg-now" class="details-epg-value"></span>
-            </div>
-            <div class="details-epg-row">
-              <span class="details-epg-label">A seguir</span>
-              <span id="details-epg-next" class="details-epg-value"></span>
-            </div>
-          </div>
-
-          <div id="details-episodes" class="details-episodes" hidden></div>
-
-          <div class="details-actions">
-            <button type="button" id="btn-details-play" class="btn btn--primary focusable" data-focus-zone="modal">
-              <svg class="btn__icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M8 5.14v14l11-7-11-7z" />
-              </svg>
-              <span>Assistir Agora</span>
-            </button>
-            <button type="button" id="btn-details-back" class="btn btn--glass focusable" data-focus-zone="modal">
-              Voltar
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <!-- Modal: Confirmação de Saída do Aplicativo (Botão Voltar no Tizen) -->
     <div id="modal-exit" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="exit-title" hidden>
       <div class="modal-panel modal-panel--compact">
@@ -427,7 +512,7 @@
         <p id="player-status-text" class="player-status-text">Conectando ao stream...</p>
       </div>
 
-      <!-- OSD (On-Screen Display) com Auto-Hide após 3 segundos -->
+      <!-- OSD (On-Screen Display) com Auto-Hide -->
       <div id="player-osd" class="player-osd">
         <div class="player-osd__top">
           <button type="button" id="player-back-btn" class="btn btn--glass btn--sm focusable" data-focus-zone="player">
@@ -521,6 +606,10 @@
 
             <button type="button" id="player-ch-next" class="btn btn--glass focusable" data-focus-zone="player" hidden>
               <span>Próximo Canal</span>
+            </button>
+
+            <button type="button" id="player-fav-btn" class="btn btn--glass focusable" data-focus-zone="player" aria-label="Favoritar item atual">
+              <span id="player-fav-label">☆ Favoritar</span>
             </button>
 
             <button type="button" id="player-mute-btn" class="btn btn--glass focusable" data-focus-zone="player" aria-label="Silenciar áudio">
